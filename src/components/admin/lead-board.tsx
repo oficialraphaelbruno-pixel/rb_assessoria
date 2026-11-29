@@ -5,7 +5,7 @@ import { updateLeadStage } from "@/lib/admin/crm-actions";
 import { STAGES, SOURCE_LABEL } from "@/lib/admin/crm-constants";
 import { cn, formatBRL } from "@/lib/utils";
 
-export interface BoardLead { id: string; name: string; company: string | null; service: string | null; source: string; stage: string; created_at: string; estimated_value_cents: number | null; next_followup_at?: string | null; city?: string | null }
+export interface BoardLead { id: string; name: string; company: string | null; service: string | null; source: string; stage: string; created_at: string; estimated_value_cents: number | null; next_followup_at?: string | null; city?: string | null; segment?: string | null; priority?: string | null }
 
 /** Funil em colunas com arrastar-e-soltar (desktop) e seletor de etapa (mobile/teclado). */
 export function LeadBoard({ leads }: { leads: BoardLead[] }) {
@@ -32,7 +32,13 @@ export function LeadBoard({ leads }: { leads: BoardLead[] }) {
               {items.map((l) => (
                 <li key={l.id} draggable onDragStart={() => setDragId(l.id)} className="cursor-grab rounded-xl border border-mist-200 bg-white p-3 shadow-sm active:cursor-grabbing">
                   <Link href={`/admin/leads/${l.id}`} className="block font-semibold text-navy-800 hover:text-teal-600">{l.name}</Link>
-                  {l.company && <p className="text-xs text-mist-600">{l.company}</p>}
+                  {l.company && l.company !== l.name && <p className="text-xs text-mist-600">{l.company}</p>}
+                  {(l.segment || l.priority) && (
+                    <p className="mt-1 flex flex-wrap gap-1">
+                      {l.priority && <span className={cn("rounded-full px-2 py-0.5 text-[10px] font-semibold", l.priority === "alta" ? "bg-red-50 text-red-700" : l.priority === "media" ? "bg-amber-50 text-amber-700" : "bg-mist-100 text-mist-600")}>{l.priority === "alta" ? "Alta" : l.priority === "media" ? "Média" : "Baixa"}</span>}
+                      {l.segment && <span className="rounded-full bg-mist-100 px-2 py-0.5 text-[10px] text-mist-600">{l.segment}</span>}
+                    </p>
+                  )}
                   {l.service && <p className="mt-1 line-clamp-1 text-xs text-mist-600">{l.service}</p>}
                   <div className="mt-2 flex items-center justify-between gap-2">
                     <span className="rounded-full bg-turq-50 px-2 py-0.5 text-[11px] font-medium text-teal-600">{SOURCE_LABEL[l.source] ?? l.source}</span>

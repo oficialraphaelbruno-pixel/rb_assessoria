@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.1 — 2026-11-29
+- Importação tolerante para listas de prospecção: “Nome da empresa”, segmento livre, nível de oportunidade, fontes de guias comerciais, leads sem telefone, colunas extras nas observações e leitura de todas as abas do Excel. Gravação em lotes (até 3.000 linhas).
+- Novos campos nos leads: Segmento, Prioridade e Instagram, com filtros, selos no funil, exportação filtrada e botão “Buscar Instagram”.
+
 ## 0.3.0 — 2026-11-24
 - Importação de planilhas (.xlsx/.csv) para Leads e Clientes, com modelos para download, validação linha a linha e tratamento de duplicados. Exportação no mesmo formato do modelo.
 - Cidade em leads e clientes; data de próximo retorno com lista no dashboard e lembrete diário.

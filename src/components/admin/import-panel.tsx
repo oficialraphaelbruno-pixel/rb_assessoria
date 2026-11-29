@@ -14,7 +14,7 @@ export function ImportPanel({ kind, templateHref, backHref }: { kind: "leads" | 
           <label className="flex cursor-pointer flex-col items-center gap-3 rounded-xl border-2 border-dashed border-mist-200 p-8 text-center hover:border-turq-400">
             <FileSpreadsheet className="h-10 w-10 text-turq-400" aria-hidden />
             <span className="font-medium">{fileName || "Clique para escolher a planilha (.xlsx ou .csv)"}</span>
-            <span className="text-xs text-mist-600">Até 2.000 linhas · 5 MB</span>
+            <span className="text-xs text-mist-600">Até 3.000 linhas · 8 MB · lê todas as abas do Excel</span>
             <input type="file" name="file" accept=".xlsx,.csv" required className="sr-only" onChange={(e) => setFileName(e.target.files?.[0]?.name ?? "")} />
           </label>
           <fieldset>
@@ -45,17 +45,24 @@ export function ImportPanel({ kind, templateHref, backHref }: { kind: "leads" | 
                   <div className="rounded-xl bg-mist-50 p-3"><dt className="text-xs text-mist-600">Já existentes</dt><dd className="text-lg font-bold">{state.duplicates?.length ?? 0}</dd></div>
                   <div className="rounded-xl bg-mist-50 p-3"><dt className="text-xs text-mist-600">Com erro</dt><dd className="text-lg font-bold">{state.errors?.length ?? 0}</dd></div>
                 </dl>
-                {!!state.unknownHeaders?.length && <p className="mt-4 text-xs text-amber-700">Colunas não reconhecidas (ignoradas): {state.unknownHeaders.join(", ")}</p>}
+                {!!state.sheets?.length && <p className="mt-4 text-xs text-mist-600">Abas lidas: {state.sheets.map((s) => `${s.name} (${s.rows} linhas)`).join(" · ")}</p>}
+                {!!state.extraColumns?.length && <p className="mt-1 text-xs text-mist-600">Colunas extras guardadas nas observações de cada lead: {state.extraColumns.join(", ")}</p>}
                 {!!state.errors?.length && (
                   <div className="mt-4">
                     <h3 className="text-sm font-semibold">Linhas com erro</h3>
-                    <ul className="mt-2 max-h-64 space-y-1 overflow-y-auto text-sm">{state.errors.map((e, i) => <li key={i} className="rounded bg-red-50 px-3 py-1.5 text-red-700">Linha {e.row}: {e.message}</li>)}</ul>
+                    <ul className="mt-2 max-h-64 space-y-1 overflow-y-auto text-sm">{state.errors.map((e, i) => <li key={i} className="rounded bg-red-50 px-3 py-1.5 text-red-700">{e.sheet ? `Aba ${e.sheet}, ` : ""}linha {e.row}: {e.message}</li>)}</ul>
                   </div>
+                )}
+                {!!state.warnings?.length && (
+                  <details className="mt-4">
+                    <summary className="cursor-pointer text-sm font-semibold text-amber-700">{state.warnings.length} aviso(s) — serão importados mesmo assim</summary>
+                    <ul className="mt-2 max-h-64 space-y-1 overflow-y-auto text-sm">{state.warnings.map((e, i) => <li key={i} className="rounded bg-amber-50 px-3 py-1.5 text-amber-800">{e.sheet ? `Aba ${e.sheet}, ` : ""}linha {e.row}: {e.message}</li>)}</ul>
+                  </details>
                 )}
                 {!!state.duplicates?.length && !state.imported && (
                   <div className="mt-4">
                     <h3 className="text-sm font-semibold">Já cadastrados</h3>
-                    <p className="mt-1 text-xs text-mist-600">{state.duplicates.slice(0, 30).map((d) => `${d.name} (linha ${d.row})`).join(" · ")}{state.duplicates.length > 30 ? " …" : ""}</p>
+                    <p className="mt-1 text-xs text-mist-600">{state.duplicates.slice(0, 30).map((d) => `${d.name} (${d.sheet ? d.sheet + ", " : ""}linha ${d.row})`).join(" · ")}{state.duplicates.length > 30 ? " …" : ""}</p>
                   </div>
                 )}
                 {state.imported && <Link href={backHref} className="btn-dark mt-4">Ver {kind === "leads" ? "leads" : "clientes"}</Link>}
@@ -74,6 +81,7 @@ export function ImportPanel({ kind, templateHref, backHref }: { kind: "leads" | 
           <h2 className="font-bold text-navy-800">Dicas</h2>
           <ul className="mt-2 list-disc space-y-1 pl-5">
             <li>A planilha exportada pelo painel tem as mesmas colunas: dá para exportar, editar no Excel e importar de volta.</li>
+            <li>Listas de prospecção também funcionam: “Nome da empresa”, “Segmento”, “Nível de oportunidade”, “Fonte” e colunas extras (endereço, oferta, abordagem) são aproveitadas.</li>
             <li>Sempre clique em <strong>Validar</strong> antes de importar.</li>
             {kind === "leads" && <li>“Aceita e-mails de marketing” = Sim só com autorização expressa. Esses contatos vão para o Resend.</li>}
           </ul>

@@ -13,12 +13,15 @@ export async function GET(req: Request) {
   if (!staff || staff.role !== "admin") return new Response("Não autorizado", { status: 401 });
   const sp = new URL(req.url).searchParams;
   const db = await createClient();
-  let q = db.from("leads").select("*").order("created_at", { ascending: false }).limit(5000);
+  let q = db.from("leads").select("*").order("created_at", { ascending: false }).limit(10000);
   const tipo = sp.get("tipo"), etapa = sp.get("etapa"), origem = sp.get("origem");
   if (tipo && ["clube", "empresa", "outro"].includes(tipo)) q = q.eq("audience", tipo);
   if (etapa && STAGES.some((s) => s.value === etapa)) q = q.eq("stage", etapa);
   if (origem && SOURCES.includes(origem)) q = q.eq("source", origem);
   if (sp.get("marketing") === "1") q = q.eq("marketing_consent", true);
+  const prioridade = sp.get("prioridade"), segmento = sp.get("segmento");
+  if (prioridade && ["alta", "media", "baixa"].includes(prioridade)) q = q.eq("priority", prioridade);
+  if (segmento) q = q.eq("segment", segmento.slice(0, 80));
   const de = sp.get("de"), ate = sp.get("ate");
   if (de && /^\d{4}-\d{2}-\d{2}$/.test(de)) q = q.gte("created_at", de);
   if (ate && /^\d{4}-\d{2}-\d{2}$/.test(ate)) q = q.lte("created_at", ate + "T23:59:59");

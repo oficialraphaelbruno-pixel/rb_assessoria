@@ -29,10 +29,12 @@ export default async function LeadPage({ params }: { params: Promise<{ id: strin
   return (
     <>
       <PageHeader title={lead.name} back={{ href: "/admin/leads", label: "Leads" }}
-        description={`Recebido em ${formatDate(lead.created_at, { dateStyle: "long" } as Intl.DateTimeFormatOptions)} · Origem: ${SOURCE_LABEL[lead.source] ?? lead.source}`}
+        description={`${lead.segment ? lead.segment + " · " : ""}${lead.priority ? "Prioridade " + ({ alta: "alta", media: "média", baixa: "baixa" } as Record<string, string>)[lead.priority] + " · " : ""}Recebido em ${formatDate(lead.created_at, { dateStyle: "long" } as Intl.DateTimeFormatOptions)} · Origem: ${SOURCE_LABEL[lead.source] ?? lead.source}`}
         actions={<>
           {wa && <a href={wa} target="_blank" rel="noopener noreferrer" className="btn-ghost px-4 py-2 text-xs">Abrir WhatsApp</a>}
           {lead.email && <a href={`mailto:${lead.email}`} className="btn-ghost px-4 py-2 text-xs">Enviar e-mail</a>}
+          {lead.instagram_url ? <a href={lead.instagram_url} target="_blank" rel="noopener noreferrer" className="btn-ghost px-4 py-2 text-xs">Abrir Instagram</a>
+            : <a href={`https://www.google.com/search?q=${encodeURIComponent(`instagram "${lead.company || lead.name}" ${lead.city ?? ""}`)}`} target="_blank" rel="noopener noreferrer" className="btn-ghost px-4 py-2 text-xs">Buscar Instagram</a>}
           {lead.crm_client_id
             ? <Link href={`/admin/clientes/${lead.crm_client_id}`} className="btn-primary px-4 py-2 text-xs">Ver cliente no CRM</Link>
             : <ActionButton variant="primary" action={convertLeadToClient.bind(null, id)} confirm="Converter este lead em cliente no CRM?">Converter em cliente</ActionButton>}

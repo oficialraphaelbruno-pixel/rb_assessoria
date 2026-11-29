@@ -54,7 +54,8 @@ Novo lead → Contato iniciado → Qualificado → Proposta enviada → Negocia�
 4. Contatos que já existem (mesmo e-mail ou WhatsApp; no CRM também o mesmo nome) podem ser **ignorados** ou **atualizados**.
 5. Dica: a planilha exportada tem as mesmas colunas do modelo. Exporte, edite no Excel e importe de volta.
 
-Colunas do modelo de Leads: Nome do contato*, Empresa / equipe, E-mail, WhatsApp, Cidade / UF, Tipo, Serviço de interesse, Origem, Etapa do funil, Valor estimado, Próximo retorno, Observações, Autorizou contato?, Aceita e-mails de marketing?
+Colunas do modelo de Leads: Nome do contato*, Empresa / equipe, E-mail, WhatsApp, Cidade / UF, Tipo, Segmento, Prioridade, Instagram, Serviço de interesse, Origem, Etapa do funil, Valor estimado, Próximo retorno, Observações, Autorizou contato?, Aceita e-mails de marketing?
+Só o **nome** é obrigatório. Listas de prospecção em outros formatos também são aceitas: “Nome da empresa” vira o nome; “Segmento” (Barbearia, Salão, Clube amador…) é guardado e o tipo clube/empresa é deduzido; “Nível de oportunidade” vira Prioridade; fontes como Guia Fácil, Fresha, FMF e Prefeitura viram “Prospecção ativa”; colunas extras (endereço, oferta sugerida, abordagem…) vão para as observações. Todas as abas do Excel com coluna de nome são lidas. Contatos sem telefone entram com aviso, para você pesquisar o Instagram (botão “Buscar Instagram” na ficha).
 Colunas do modelo de Clientes: Nome*, Empresa / equipe, E-mail, Telefone / WhatsApp, Cidade / UF, Serviço contratado, Valor mensal, Data de início, Dia de vencimento, Status, Observações.
 
 ### Retornos (follow-up)

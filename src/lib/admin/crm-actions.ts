@@ -56,6 +56,9 @@ export async function updateLead(id: string, _prev: ActionResult | null, fd: For
     lost_reason: String(fd.get("lost_reason") || "").slice(0, 500) || null,
     audience: ["clube", "empresa", "outro"].includes(String(fd.get("audience"))) ? String(fd.get("audience")) : "outro",
     city: String(fd.get("city") || "").trim().slice(0, 80) || null,
+    segment: String(fd.get("segment") || "").trim().slice(0, 80) || null,
+    priority: ["alta", "media", "baixa"].includes(String(fd.get("priority"))) ? String(fd.get("priority")) : null,
+    instagram_url: (() => { const v = String(fd.get("instagram_url") || "").trim(); if (!v) return null; if (/^@?[a-z0-9._]{2,30}$/i.test(v)) return `https://instagram.com/${v.replace(/^@/, "")}`; return /^https:\/\/(www\.)?instagram\.com\//i.test(v) ? v.slice(0, 200) : null; })(),
     next_followup_at: /^\d{4}-\d{2}-\d{2}$/.test(String(fd.get("next_followup_at") || "")) ? String(fd.get("next_followup_at")) : null,
   };
   if (row.name.length < 2) return { ok: false, error: "Informe o nome." };

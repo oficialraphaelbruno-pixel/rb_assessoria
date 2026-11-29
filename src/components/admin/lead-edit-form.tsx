@@ -5,7 +5,7 @@ import { updateLead } from "@/lib/admin/crm-actions";
 import { STAGES, SOURCES, SOURCE_LABEL } from "@/lib/admin/crm-constants";
 import { Feedback } from "./resource-form";
 
-export interface LeadRow { id: string; name: string; company: string | null; email: string | null; phone: string | null; service: string | null; source: string; stage: string; estimated_value_cents: number | null; notes: string | null; lost_reason: string | null; audience: string; city: string | null; next_followup_at: string | null }
+export interface LeadRow { id: string; name: string; company: string | null; email: string | null; phone: string | null; service: string | null; source: string; stage: string; estimated_value_cents: number | null; notes: string | null; lost_reason: string | null; audience: string; city: string | null; next_followup_at: string | null; segment: string | null; priority: string | null; instagram_url: string | null }
 
 export function LeadEditForm({ lead }: { lead: LeadRow }) {
   const [state, action, pending] = useActionState(updateLead.bind(null, lead.id), null);
@@ -21,6 +21,9 @@ export function LeadEditForm({ lead }: { lead: LeadRow }) {
       <div><label className="label" htmlFor="l-source">Origem</label><select id="l-source" name="source" defaultValue={lead.source} className="input">{SOURCES.map((s) => <option key={s} value={s}>{SOURCE_LABEL[s]}</option>)}</select></div>
       <div><label className="label" htmlFor="l-city">Cidade / UF</label><input id="l-city" name="city" defaultValue={lead.city ?? ""} className="input" /></div>
       <div><label className="label" htmlFor="l-follow">Próximo retorno</label><input id="l-follow" name="next_followup_at" type="date" defaultValue={lead.next_followup_at ?? ""} className="input" /></div>
+      <div><label className="label" htmlFor="l-seg">Segmento</label><input id="l-seg" name="segment" defaultValue={lead.segment ?? ""} placeholder="Ex.: Barbearia, Clube amador" className="input" /></div>
+      <div><label className="label" htmlFor="l-pri">Prioridade</label><select id="l-pri" name="priority" defaultValue={lead.priority ?? ""} className="input"><option value="">—</option><option value="alta">Alta</option><option value="media">Média</option><option value="baixa">Baixa</option></select></div>
+      <div className="sm:col-span-2"><label className="label" htmlFor="l-ig">Instagram</label><input id="l-ig" name="instagram_url" defaultValue={lead.instagram_url ?? ""} placeholder="https://instagram.com/perfil ou @perfil" className="input" /></div>
       <div><label className="label" htmlFor="l-aud">Tipo de público</label><select id="l-aud" name="audience" defaultValue={lead.audience} className="input"><option value="clube">Clube / escolinha</option><option value="empresa">Empresa / profissional</option><option value="outro">Outro</option></select></div>
       <div className="sm:col-span-2"><label className="label" htmlFor="l-notes">Observações internas</label><textarea id="l-notes" name="notes" rows={4} defaultValue={lead.notes ?? ""} className="input" /></div>
       <div className="sm:col-span-2"><label className="label" htmlFor="l-lost">Motivo da perda (se perdido)</label><input id="l-lost" name="lost_reason" defaultValue={lead.lost_reason ?? ""} className="input" /></div>

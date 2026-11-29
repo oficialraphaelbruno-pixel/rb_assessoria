@@ -25,8 +25,9 @@ interface Column {
 export const LEAD_TYPES: Record<string, string> = { "Clube / escolinha": "clube", "Empresa / profissional": "empresa", Outro: "outro" };
 export const LEAD_SOURCES: Record<string, string> = {
   Site: "site", Instagram: "instagram", WhatsApp: "whatsapp", Indicação: "indicacao", Evento: "evento", "Meta Ads": "meta_ads",
-  "Google Ads": "google_ads", ManyChat: "manychat", "E-mail": "email", Chatbot: "chatbot", Outro: "outro",
+  "Google Ads": "google_ads", ManyChat: "manychat", "E-mail": "email", Chatbot: "chatbot", "Prospecção ativa": "prospeccao", Outro: "outro",
 };
+export const LEAD_PRIORITIES: Record<string, string> = { Alta: "alta", Média: "media", Baixa: "baixa" };
 export const LEAD_STAGES: Record<string, string> = {
   "Novo lead": "novo", "Contato iniciado": "contato", Qualificado: "qualificado", "Proposta enviada": "proposta",
   Negociação: "negociacao", "Cliente fechado": "fechado", Perdido: "perdido",
@@ -36,12 +37,15 @@ const YES_NO = ["Sim", "Não"];
 
 export const COLUMNS: Record<SheetKind, Column[]> = {
   leads: [
-    { key: "name", header: "Nome do contato", width: 26, required: true, help: "Nome da pessoa responsável.", aliases: ["nome", "contato", "responsavel"] },
+    { key: "name", header: "Nome do contato", width: 26, required: true, help: "Nome da pessoa ou da empresa/clube (se ainda não souber o responsável).", aliases: ["nome", "contato", "responsavel", "nome da empresa", "nome empresa", "nome fantasia", "razao social", "estabelecimento", "nome do clube", "nome da equipe", "nome da escola", "nome do lead"] },
     { key: "company", header: "Empresa / equipe", width: 28, help: "Nome da empresa, clube ou escolinha.", aliases: ["empresa", "equipe", "escola", "escolinha", "clube", "time"] },
-    { key: "email", header: "E-mail", width: 30, help: "Informe e-mail ou WhatsApp (pelo menos um).", aliases: ["email", "e mail"] },
-    { key: "phone", header: "WhatsApp", width: 18, help: "Com DDD. Ex.: (31) 99999-9999.", aliases: ["whatsapp", "telefone", "celular", "fone", "contato telefone"] },
+    { key: "email", header: "E-mail", width: 30, help: "Opcional. Necessário para e-mail marketing.", aliases: ["email", "e mail"] },
+    { key: "phone", header: "WhatsApp", width: 18, help: "Com DDD. Ex.: (31) 99999-9999. Opcional.", aliases: ["whatsapp", "telefone", "celular", "fone", "contato telefone", "telefone whatsapp"] },
     { key: "city", header: "Cidade / UF", width: 20, help: "Ex.: Belo Horizonte/MG.", aliases: ["cidade", "cidade uf", "municipio"] },
-    { key: "audience", header: "Tipo", width: 22, help: "Clube / escolinha, Empresa / profissional ou Outro. Em branco: o sistema classifica.", options: Object.keys(LEAD_TYPES), aliases: ["tipo", "publico", "segmento"] },
+    { key: "audience", header: "Tipo", width: 22, help: "Clube / escolinha, Empresa / profissional ou Outro. Pode escrever livre (ex.: Clube amador, Barbearia): o sistema classifica.", options: Object.keys(LEAD_TYPES), aliases: ["tipo", "publico"] },
+    { key: "segment", header: "Segmento", width: 22, help: "Ramo do negócio, livre. Ex.: Barbearia, Salão de beleza, Clube amador.", aliases: ["segmento", "ramo", "categoria", "nicho", "atividade", "tipo de negocio"] },
+    { key: "priority", header: "Prioridade", width: 14, help: "Alta, Média ou Baixa (nível de oportunidade).", options: Object.keys(LEAD_PRIORITIES), aliases: ["prioridade", "nivel de oportunidade", "oportunidade", "potencial", "temperatura"] },
+    { key: "instagram", header: "Instagram", width: 28, help: "Link do perfil ou @usuario.", aliases: ["instagram", "perfil instagram", "insta"] },
     { key: "service", header: "Serviço de interesse", width: 30, help: "Ex.: Site para clube, Social Media, Sistema de agendamento.", aliases: ["servico", "servico desejado", "interesse"] },
     { key: "source", header: "Origem", width: 16, help: "Onde o contato surgiu.", options: Object.keys(LEAD_SOURCES), aliases: ["origem", "fonte", "canal"] },
     { key: "stage", header: "Etapa do funil", width: 18, help: "Em branco: Novo lead.", options: Object.keys(LEAD_STAGES), aliases: ["etapa", "etapa do funil", "status", "fase"] },
@@ -123,9 +127,12 @@ export async function buildTemplate(kind: SheetKind, rows: Record<string, string
 
 const norm = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/\(.*?\)|\*/g, "").replace(/[^a-z0-9]+/g, " ").trim();
 
-export async function readUpload(file: File): Promise<string[][]> {
+export interface UploadSheet { sheet: string; table: string[][] }
+
+/** Lê .xlsx (todas as abas com dados) ou .csv. Abas de resumo/instruções são ignoradas. */
+export async function readUploadSheets(file: File): Promise<UploadSheet[]> {
   const name = file.name.toLowerCase();
-  if (name.endsWith(".csv") || name.endsWith(".txt") || file.type === "text/csv") return parseCsv(await file.text());
+  if (name.endsWith(".csv") || name.endsWith(".txt") || file.type === "text/csv") return [{ sheet: "", table: parseCsv(await file.text()) }];
   if (!name.endsWith(".xlsx")) throw new Error("Formato não suportado. Envie .xlsx (Excel) ou .csv.");
   let sheets;
   try {
@@ -133,10 +140,22 @@ export async function readUpload(file: File): Promise<string[][]> {
   } catch {
     throw new Error("Não foi possível ler o arquivo Excel. Salve novamente como .xlsx ou exporte como .csv.");
   }
-  const sheet = sheets.find((s) => /lead|cliente/i.test(s.sheet)) ?? sheets.find((s) => !/instru/i.test(s.sheet)) ?? sheets[0];
-  if (!sheet) throw new Error("Planilha vazia.");
   const text = (v: unknown) => (v == null ? "" : v instanceof Date ? v.toISOString().slice(0, 10) : String(v)).trim();
-  return sheet.data.map((row) => row.map(text)).filter((r) => r.some(Boolean));
+  const out = sheets
+    .filter((s) => !/resumo|como usar|instru|legenda|ajuda/i.test(s.sheet))
+    .map((s) => ({ sheet: s.sheet, table: s.data.map((row) => row.map(text)).filter((r) => r.some(Boolean)) }))
+    .filter((s) => findHeaderRow(s.table) >= 0);
+  if (!out.length) throw new Error("Não encontrei nenhuma aba com a coluna “Nome”. Use o modelo da planilha.");
+  return out;
+}
+
+/** Compatibilidade: primeira aba com dados. */
+export async function readUpload(file: File): Promise<string[][]> {
+  return (await readUploadSheets(file))[0].table;
+}
+
+export function findHeaderRow(table: string[][]) {
+  return table.slice(0, 10).findIndex((r) => r.some((c) => /^nome/.test(norm(c))));
 }
 
 function parseDate(s: string): string | null | "invalid" {
@@ -164,13 +183,13 @@ const pick = (map: Record<string, string>, s: string) => {
   return hit ? hit[1] : undefined;
 };
 
-export interface RowError { row: number; message: string }
-export interface ParsedSheet<T> { rows: { line: number; data: T }[]; errors: RowError[]; unknownHeaders: string[] }
+export interface RowError { row: number; message: string; sheet?: string }
+export interface ParsedSheet<T> { rows: { line: number; sheet?: string; data: T }[]; errors: RowError[]; warnings: RowError[]; unknownHeaders: string[] }
 
 export interface LeadRow {
   name: string; company: string | null; email: string | null; phone: string | null; city: string | null; audience: string | null;
   service: string | null; source: string; stage: string; estimated_value_cents: number | null; next_followup_at: string | null;
-  notes: string | null; consent: boolean; marketing_consent: boolean;
+  notes: string | null; consent: boolean; marketing_consent: boolean; segment: string | null; priority: string | null; instagram_url: string | null;
 }
 export interface ClientRow {
   name: string; company: string | null; email: string | null; phone: string | null; city: string | null; service: string | null;
@@ -190,49 +209,93 @@ function mapHeaders(kind: SheetKind, header: string[]) {
   return { index, unknown };
 }
 
-export function parseSheet(kind: "leads", table: string[][]): ParsedSheet<LeadRow>;
-export function parseSheet(kind: "clientes", table: string[][]): ParsedSheet<ClientRow>;
-export function parseSheet(kind: SheetKind, table: string[][]): ParsedSheet<LeadRow | ClientRow> {
-  const headerAt = table.findIndex((r) => r.some((c) => /^nome/.test(norm(c))));
+const DIRECTORY_SOURCES = /guia|fresha|apontador|telelistas|google ?maps|bendito|prefeitura|fmf|federa|itatiaia|rsssf|listas?|pesquisa|diretorio|lista telefonica|ifood|booksy|trinks|avec/;
+const CLUB_WORDS = /clube|escolinha|futebol|futsal|society|liga|equipe|time |categoria de base|peneira|sub ?\d{2}|esporte clube|\bec\b|\bfc\b|atletico/;
+const NOISE_HEADERS = /^(id|n|no|numero|#|item|buscar instagram)$/;
+
+function classifyAudience(...texts: string[]) {
+  const t = norm(texts.join(" "));
+  if (!t) return null;
+  return CLUB_WORDS.test(t + " ") ? "clube" : "empresa";
+}
+
+function cleanInstagram(v: string) {
+  const s = v.trim();
+  if (!s || /google\.com/.test(s)) return null;
+  if (/^@?[a-z0-9._]{2,30}$/i.test(s)) return `https://instagram.com/${s.replace(/^@/, "")}`;
+  if (/^https?:\/\/(www\.)?instagram\.com\//i.test(s)) return s.slice(0, 200);
+  return null;
+}
+
+export function parseSheet(kind: "leads", table: string[][], sheet?: string): ParsedSheet<LeadRow>;
+export function parseSheet(kind: "clientes", table: string[][], sheet?: string): ParsedSheet<ClientRow>;
+export function parseSheet(kind: SheetKind, table: string[][], sheet?: string): ParsedSheet<LeadRow | ClientRow> {
+  const headerAt = findHeaderRow(table);
   if (headerAt < 0) throw new Error("Não encontrei a linha de títulos (coluna “Nome”). Use o modelo da planilha.");
-  const { index, unknown } = mapHeaders(kind, table[headerAt]);
+  const header = table[headerAt];
+  const { index, unknown } = mapHeaders(kind, header);
+  const nameFromCompanyCol = index.name !== undefined && /empresa|fantasia|razao|estabelecimento|clube|equipe|escola/.test(norm(header[index.name]));
   const get = (r: string[], k: string) => (index[k] === undefined ? "" : (r[index[k]] ?? "").trim());
-  const rows: { line: number; data: LeadRow | ClientRow }[] = [];
+  const rows: { line: number; sheet?: string; data: LeadRow | ClientRow }[] = [];
   const errors: RowError[] = [];
+  const warnings: RowError[] = [];
   const clip = (s: string, n: number) => (s ? s.slice(0, n) : null);
+  const extraCols = header.map((h, i) => ({ h: h.trim(), i })).filter(({ h, i }) => h && !Object.values(index).includes(i) && !NOISE_HEADERS.test(norm(h)));
 
   table.slice(headerAt + 1).forEach((r, i) => {
     const line = headerAt + 2 + i;
     if (!r.some((c) => c.trim())) return;
     const problems: string[] = [];
-    const name = get(r, "name");
+    const notes: string[] = [];
+    let name = get(r, "name");
+    let company = get(r, "company");
+    if (name.length < 2 && company.length >= 2) name = company;
+    if (nameFromCompanyCol && !company) company = name;
     if (name.length < 2) problems.push("nome ausente");
-    const email = get(r, "email").toLowerCase();
-    if (email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) problems.push(`e-mail inválido (${email})`);
-    const phone = get(r, "phone");
-    if (phone && phone.replace(/\D/g, "").length < 10) problems.push(`telefone inválido (${phone})`);
+    let email = get(r, "email").toLowerCase();
+    if (email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { notes.push(`E-mail informado (inválido): ${email}`); email = ""; }
+    let phone = get(r, "phone");
+    if (!phone) {
+      const link = r.find((c) => /wa\.me\/\d+/.test(c));
+      if (link) phone = (link.match(/wa\.me\/(\d+)/)?.[1] ?? "").replace(/^55(?=\d{10,11}$)/, "");
+    }
+    if (phone && phone.replace(/\D/g, "").length < 10) { notes.push(`Telefone informado (incompleto): ${phone}`); phone = ""; }
 
     if (kind === "leads") {
-      if (!email && !phone) problems.push("informe e-mail ou WhatsApp");
-      const audience = pick(LEAD_TYPES, get(r, "audience"));
-      const source = pick(LEAD_SOURCES, get(r, "source"));
-      const stage = pick(LEAD_STAGES, get(r, "stage"));
-      if (audience === undefined) problems.push(`tipo desconhecido (${get(r, "audience")})`);
-      if (source === undefined) problems.push(`origem desconhecida (${get(r, "source")})`);
-      if (stage === undefined) problems.push(`etapa desconhecida (${get(r, "stage")})`);
+      const rawType = get(r, "audience");
+      const rawSegment = get(r, "segment");
+      const typed = pick(LEAD_TYPES, rawType);
+      const segment = rawSegment || (typed === undefined && rawType ? rawType : "");
+      const audience = typed ?? classifyAudience(rawType, rawSegment, company, name, get(r, "service"));
+      const rawSource = get(r, "source");
+      let source = pick(LEAD_SOURCES, rawSource);
+      if (source === undefined) { source = DIRECTORY_SOURCES.test(norm(rawSource)) ? "prospeccao" : "outro"; }
+      if (rawSource && source !== null && !Object.keys(LEAD_SOURCES).some((l) => norm(l) === norm(rawSource))) notes.push(`Fonte: ${rawSource}`);
+      const rawStage = get(r, "stage");
+      let stage = pick(LEAD_STAGES, rawStage);
+      if (stage === undefined) { notes.push(`Status na planilha: ${rawStage}`); stage = "novo"; }
+      const rawPriority = get(r, "priority");
+      const pn = norm(rawPriority);
+      const priority = !pn ? null : /^(alta|alto|quente|a)$/.test(pn) ? "alta" : /^(media|medio|morno|m)$/.test(pn) ? "media" : /^(baixa|baixo|frio|b)$/.test(pn) ? "baixa" : null;
+      if (rawPriority && !priority) notes.push(`Prioridade: ${rawPriority}`);
+      const instagram = cleanInstagram(get(r, "instagram"));
       const value = get(r, "estimated_value");
       const cents = value ? parseBRLToCents(value) : null;
-      if (value && (cents == null || cents < 0)) problems.push(`valor inválido (${value})`);
+      if (value && (cents == null || cents < 0)) notes.push(`Valor informado: ${value}`);
       const follow = parseDate(get(r, "next_followup_at"));
-      if (follow === "invalid") problems.push(`data de retorno inválida (${get(r, "next_followup_at")})`);
-      const marketing = yes(get(r, "marketing"));
-      if (marketing && !email) problems.push("“aceita e-mails” = Sim exige e-mail");
-      if (problems.length) { errors.push({ row: line, message: problems.join("; ") }); return; }
-      rows.push({ line, data: {
-        name: name.slice(0, 120), company: clip(get(r, "company"), 160), email: email || null, phone: clip(phone, 30), city: clip(get(r, "city"), 80),
+      if (follow === "invalid") notes.push(`Retorno informado: ${get(r, "next_followup_at")}`);
+      const marketing = yes(get(r, "marketing")) && !!email;
+      for (const { h, i } of extraCols) { const v = (r[i] ?? "").trim(); if (v) notes.push(`${h}: ${v}`); }
+      if (problems.length) { errors.push({ row: line, sheet, message: problems.join("; ") }); return; }
+      if (!email && !phone && !instagram) warnings.push({ row: line, sheet, message: `${name}: sem telefone, e-mail ou Instagram (importado para pesquisa)` });
+      const ownNotes = get(r, "notes");
+      rows.push({ line, sheet, data: {
+        name: name.slice(0, 120), company: clip(company, 160), email: email || null, phone: clip(phone, 30), city: clip(get(r, "city"), 80),
         audience: audience ?? null, service: clip(get(r, "service"), 120), source: source ?? "outro", stage: stage ?? "novo",
-        estimated_value_cents: cents, next_followup_at: (follow as string | null), notes: clip(get(r, "notes"), 4000),
+        estimated_value_cents: cents != null && cents >= 0 ? cents : null, next_followup_at: follow === "invalid" ? null : follow,
+        notes: clip([ownNotes, ...notes].filter(Boolean).join("\n"), 4000),
         consent: yes(get(r, "consent")), marketing_consent: marketing,
+        segment: clip(segment, 80), priority, instagram_url: instagram,
       } });
     } else {
       const status = pick(CLIENT_STATUS, get(r, "status"));
@@ -245,15 +308,16 @@ export function parseSheet(kind: SheetKind, table: string[][]): ParsedSheet<Lead
       const dayRaw = get(r, "due_day");
       const day = dayRaw ? Number(dayRaw) : null;
       if (dayRaw && (!Number.isInteger(day) || day! < 1 || day! > 31)) problems.push(`dia de vencimento inválido (${dayRaw})`);
-      if (problems.length) { errors.push({ row: line, message: problems.join("; ") }); return; }
-      rows.push({ line, data: {
-        name: name.slice(0, 120), company: clip(get(r, "company"), 160), email: email || null, phone: clip(phone, 30), city: clip(get(r, "city"), 80),
+      for (const { h, i } of extraCols) { const v = (r[i] ?? "").trim(); if (v) notes.push(`${h}: ${v}`); }
+      if (problems.length) { errors.push({ row: line, sheet, message: problems.join("; ") }); return; }
+      rows.push({ line, sheet, data: {
+        name: name.slice(0, 120), company: clip(company, 160), email: email || null, phone: clip(phone, 30), city: clip(get(r, "city"), 80),
         service: clip(get(r, "service"), 120), monthly_value_cents: cents ?? 0, start_date: start as string | null, due_day: day,
-        status: status ?? "ativo", notes: clip(get(r, "notes"), 4000),
+        status: status ?? "ativo", notes: clip([get(r, "notes"), ...notes].filter(Boolean).join("\n"), 4000),
       } });
     }
   });
-  return { rows, errors, unknownHeaders: unknown };
+  return { rows, errors, warnings, unknownHeaders: unknown };
 }
 
 /** Linhas para exportação no mesmo formato do modelo. */
@@ -262,7 +326,8 @@ export function leadToSheetRow(l: Record<string, unknown>) {
   const br = (d: unknown) => (typeof d === "string" && d ? d.slice(0, 10).split("-").reverse().join("/") : "");
   return {
     name: l.name, company: l.company ?? "", email: l.email ?? "", phone: l.phone ?? "", city: l.city ?? "",
-    audience: label(LEAD_TYPES, l.audience), service: l.service ?? "", source: label(LEAD_SOURCES, l.source), stage: label(LEAD_STAGES, l.stage),
+    audience: label(LEAD_TYPES, l.audience), segment: l.segment ?? "", priority: label(LEAD_PRIORITIES, l.priority), instagram: l.instagram_url ?? "",
+    service: l.service ?? "", source: label(LEAD_SOURCES, l.source), stage: label(LEAD_STAGES, l.stage),
     estimated_value: l.estimated_value_cents != null ? (Number(l.estimated_value_cents) / 100).toFixed(2).replace(".", ",") : "",
     next_followup_at: br(l.next_followup_at), notes: l.notes ?? (l.message ?? ""), consent: l.consent ? "Sim" : "Não", marketing: l.marketing_consent ? "Sim" : "Não",
   };

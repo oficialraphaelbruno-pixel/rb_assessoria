@@ -1,4 +1,7 @@
 import { requireAdmin } from "@/lib/auth";
+
+// importações grandes: até 60 s
+export const maxDuration = 60;
 import { PageHeader } from "@/components/admin/page-header";
 import { ImportPanel } from "@/components/admin/import-panel";
 
