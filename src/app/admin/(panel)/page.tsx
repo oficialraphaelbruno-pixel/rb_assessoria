@@ -7,6 +7,9 @@ import { SingleBarChart } from "@/components/admin/charts";
 import { currentMonth, financeSummary, MONTHS } from "@/lib/finance";
 import { SOURCE_LABEL, STAGES } from "@/lib/admin/crm-constants";
 import { formatBRL } from "@/lib/utils";
+import { OutreachButton } from "@/components/admin/outreach-button";
+import { followupMessage, isLikelyMobile, OUTREACH_LABEL, outreachKind, outreachMessage, outreachWhatsappLink } from "@/lib/outreach";
+import { getSettings } from "@/lib/content";
 
 export default async function Dashboard({ searchParams }: { searchParams: Promise<{ periodo?: string; erro?: string }> }) {
   const staff = await requireStaff();
@@ -37,7 +40,14 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
   const yearAgo = new Date(); yearAgo.setUTCMonth(yearAgo.getUTCMonth() - 11, 1);
 
   const today = new Date().toLocaleDateString("sv-SE", { timeZone: "America/Sao_Paulo" });
-  const { data: followups } = await db.from("leads").select("id, name, company, phone, next_followup_at, stage").lte("next_followup_at", today)
+  const [{ data: queueRaw }, siteSettings] = await Promise.all([
+    db.from("leads").select("id, name, company, city, segment, audience, phone, priority").eq("stage", "novo").not("phone", "is", null).limit(600),
+    getSettings(),
+  ]);
+  const prioRank = (p: string | null) => (p === "alta" ? 0 : p === "media" ? 1 : 2);
+  const queue = (queueRaw ?? []).sort((a, b) => prioRank(a.priority) - prioRank(b.priority) || Number(isLikelyMobile(b.phone)) - Number(isLikelyMobile(a.phone))).slice(0, 15);
+  const sender = (siteSettings.founder.name || "Raphael").split(" ")[0];
+  const { data: followups } = await db.from("leads").select("id, name, company, phone, next_followup_at, stage, city, segment, audience").lte("next_followup_at", today)
     .not("stage", "in", "(fechado,perdido)").order("next_followup_at").limit(15);
   const [{ data: leads }, { count: prevLeads }, { data: leads12 }, { count: crmActive }, { count: projActive }, { count: projDone }, { count: chats }, { count: handoffs }, fin] = await Promise.all([
     db.from("leads").select("source, stage, service, created_at").gte("created_at", since),
@@ -77,9 +87,31 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
             {followups.map((f) => (
               <li key={f.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
                 <Link href={`/admin/leads/${f.id}`} className="font-medium hover:text-teal-600">{f.name}{f.company ? ` — ${f.company}` : ""}</Link>
-                <span className={f.next_followup_at! < today ? "text-red-600" : "text-amber-700"}>{f.next_followup_at! < today ? "Atrasado desde " : "Hoje · "}{f.next_followup_at!.split("-").reverse().join("/")}</span>
+                <span className="flex items-center gap-3">
+                  <span className={f.next_followup_at! < today ? "text-red-600" : "text-amber-700"}>{f.next_followup_at! < today ? "Atrasado desde " : "Hoje · "}{f.next_followup_at!.split("-").reverse().join("/")}</span>
+                  {f.stage === "contato" && <OutreachButton leadId={f.id} href={isLikelyMobile(f.phone) ? outreachWhatsappLink(f, followupMessage(f, (siteSettings.founder.name || "Raphael").split(" ")[0])) : null} message={followupMessage(f, (siteSettings.founder.name || "Raphael").split(" ")[0])} compact />}
+                </span>
               </li>
             ))}
+          </ul>
+        </Panel>
+      )}
+      {queue.length > 0 && (
+        <Panel title="Prospecção de hoje" className="mb-6" actions={<Link href="/admin/leads?prioridade=alta" className="text-xs font-semibold text-teal-600 hover:underline">Ver todos</Link>}>
+          <p className="-mt-2 mb-3 text-xs text-mist-600">Leads novos, prioridade alta e celulares primeiro. “Abordar” abre o WhatsApp com a mensagem do segmento e registra o contato.</p>
+          <ul className="divide-y divide-mist-100 text-sm">
+            {queue.map((l) => {
+              const msg = outreachMessage(l, sender);
+              return (
+                <li key={l.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
+                  <span className="min-w-0">
+                    <Link href={`/admin/leads/${l.id}`} className="font-medium hover:text-teal-600">{l.company || l.name}</Link>
+                    <span className="block text-xs text-mist-600">{[l.segment || OUTREACH_LABEL[outreachKind(l)], l.city, isLikelyMobile(l.phone) ? "celular" : "fixo"].filter(Boolean).join(" · ")}{l.priority === "alta" && <span className="ml-1 font-semibold text-red-600">· alta</span>}</span>
+                  </span>
+                  <OutreachButton leadId={l.id} href={isLikelyMobile(l.phone) ? outreachWhatsappLink(l, msg) : null} message={msg} compact />
+                </li>
+              );
+            })}
           </ul>
         </Panel>
       )}

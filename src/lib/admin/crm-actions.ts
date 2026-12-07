@@ -139,3 +139,15 @@ export async function markNotificationsRead(): Promise<ActionResult> {
   revalidatePath("/admin", "layout");
   return { ok: true };
 }
+
+/** Registra a abordagem feita pelo WhatsApp: histórico, etapa “Contato iniciado” e retorno em 3 dias. */
+export async function registerOutreach(id: string, message: string): Promise<ActionResult> {
+  if (!UUID.test(id)) return { ok: false, error: "Lead inválido." };
+  const { staff, db } = await log("outreach", "leads", id);
+  const follow = new Date(Date.now() + 3 * 864e5).toLocaleDateString("sv-SE", { timeZone: "America/Sao_Paulo" });
+  const { data: lead } = await db.from("leads").select("stage").eq("id", id).single();
+  await db.from("leads").update({ ...(lead?.stage === "novo" ? { stage: "contato" } : {}), next_followup_at: follow }).eq("id", id);
+  await db.from("lead_activities").insert({ lead_id: id, kind: "whatsapp", content: `Abordagem enviada pelo WhatsApp:\n${message.slice(0, 1500)}`, created_by: staff.id });
+  revalidatePath("/admin"); revalidatePath("/admin/leads"); revalidatePath(`/admin/leads/${id}`);
+  return { ok: true, message: "Contato registrado. Retorno agendado em 3 dias." };
+}

@@ -33,6 +33,9 @@ export async function saveChatSettings(_prev: ActionResult | null, fd: FormData)
     updated_at: new Date().toISOString(),
   };
   if (!/^[a-z0-9.\-]+$/i.test(row.model)) return { ok: false, error: "Modelo inválido." };
+  // evita combinação que faria toda resposta falhar (ex.: provedor Anthropic com modelo GPT)
+  if (provider === "anthropic" && !/^claude-/i.test(row.model)) return { ok: false, error: "Esse modelo não é da Anthropic. Para modelos GPT, escolha o provedor OpenAI." };
+  if (provider === "openai" && /^claude-/i.test(row.model)) return { ok: false, error: "Modelos Claude exigem o provedor Anthropic." };
   if (Object.values(row).some((v) => typeof v === "number" && !Number.isFinite(v))) return { ok: false, error: "Verifique os campos numéricos." };
   const db = await createClient();
   const { error } = await db.from("chat_settings").update(row).eq("id", 1);

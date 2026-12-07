@@ -10,6 +10,9 @@ import { addLeadActivity, convertLeadToClient, deleteLead } from "@/lib/admin/cr
 import { SOURCE_LABEL } from "@/lib/admin/crm-constants";
 import { grantMarketingConsent, revokeMarketingConsent, syncLead } from "@/lib/admin/marketing-actions";
 import { AUDIENCE_LABEL } from "@/lib/resend";
+import { OutreachButton } from "@/components/admin/outreach-button";
+import { followupMessage, OUTREACH_LABEL, outreachKind, outreachMessage, outreachWhatsappLink } from "@/lib/outreach";
+import { getSettings } from "@/lib/content";
 import { formatDate, whatsappLink } from "@/lib/utils";
 
 export default async function LeadPage({ params }: { params: Promise<{ id: string }> }) {
@@ -23,6 +26,10 @@ export default async function LeadPage({ params }: { params: Promise<{ id: strin
     db.from("chat_conversations").select("id").eq("lead_id", id).maybeSingle(),
   ]);
   if (!lead) notFound();
+  const settings = await getSettings();
+  const sender = (settings.founder.name || "Raphael").split(" ")[0];
+  const outreachMsg = lead.stage === "contato" ? followupMessage(lead, sender) : outreachMessage(lead, sender);
+  const outreachHref = outreachWhatsappLink(lead, outreachMsg);
   const wa = lead.phone ? whatsappLink(lead.phone.replace(/\D/g, "").length <= 11 ? "55" + lead.phone : lead.phone) : null;
   const utm = Object.entries((lead.utm ?? {}) as Record<string, string>);
 
@@ -42,6 +49,12 @@ export default async function LeadPage({ params }: { params: Promise<{ id: strin
         </>} />
       <div className="grid gap-6 lg:grid-cols-3">
         <div className="space-y-6 lg:col-span-2">
+          {(lead.stage === "novo" || lead.stage === "contato") && (
+            <Panel title={`${lead.stage === "contato" ? "Mensagem de retorno" : "Mensagem de abordagem"} · ${OUTREACH_LABEL[outreachKind(lead)]}`}>
+              <p className="mb-3 text-xs text-mist-600">Ajuste se quiser e clique para abrir o WhatsApp. A abordagem fica registrada no histórico, o lead vai para “Contato iniciado” e o retorno é agendado para 3 dias.</p>
+              <OutreachButton leadId={id} href={outreachHref} message={outreachMsg} editable />
+            </Panel>
+          )}
           {lead.message && <Panel title="Mensagem recebida"><p className="whitespace-pre-wrap text-sm text-mist-600">{lead.message}</p></Panel>}
           <Panel title="Dados do lead"><LeadEditForm lead={lead as LeadRow} /></Panel>
         </div>
