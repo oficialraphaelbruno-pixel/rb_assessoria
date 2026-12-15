@@ -9,7 +9,7 @@ import { ContactForm } from "./contact-form";
 import type { Faq, Plan, PortfolioClient, Service } from "@/lib/types";
 import { cn, formatBRL, safeUrl } from "@/lib/utils";
 
-/** Imagem vinda do painel (Supabase Storage ou /public), com placeholder neutro quando ausente. */
+/** Imagem vinda do painel (armazenamento do site ou /public), com placeholder neutro quando ausente. */
 export function CmsImage({ src, alt, className, sizes = "100vw", priority, fit = "cover" }: {
   src?: string | null; alt: string; className?: string; sizes?: string; priority?: boolean; fit?: "cover" | "contain";
 }) {

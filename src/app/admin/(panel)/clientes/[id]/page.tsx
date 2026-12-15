@@ -3,7 +3,7 @@ import { ResourceEditView } from "@/components/admin/resource-views";
 import { Panel, StatusBadge } from "@/components/admin/page-header";
 import { HistoryForm } from "@/components/admin/history-form";
 import { addClientHistory } from "@/lib/admin/crm-actions";
-import { createClient } from "@/lib/supabase/server";
+import { createClient } from "@/lib/db/server";
 import { formatBRL, formatDate } from "@/lib/utils";
 
 export default async function ClientPage({ params }: { params: Promise<{ id: string }> }) {

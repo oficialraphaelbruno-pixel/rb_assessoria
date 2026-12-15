@@ -1,6 +1,6 @@
 import "server-only";
 import { Resend } from "resend";
-import type { SupabaseClient } from "@supabase/supabase-js";
+import type { Db as SupabaseClient } from "@/lib/db/client";
 import { env } from "@/lib/env";
 
 export const AUDIENCE_LABEL: Record<string, string> = { clube: "Clube / escolinha", empresa: "Empresa / profissional", outro: "Outro" };

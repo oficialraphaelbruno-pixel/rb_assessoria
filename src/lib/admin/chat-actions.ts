@@ -2,8 +2,8 @@
 
 import { revalidatePath } from "next/cache";
 import { requireAdmin } from "@/lib/auth";
-import { createClient } from "@/lib/supabase/server";
-import { createAdminClient } from "@/lib/supabase/admin";
+import { createClient } from "@/lib/db/server";
+import { createAdminClient } from "@/lib/db/admin";
 import { generateReply, loadChatSettings } from "@/lib/ai/engine";
 import { PROVIDERS } from "@/lib/ai/providers";
 import { UUID } from "./parse";
@@ -85,7 +85,7 @@ export async function deleteConversation(conversationId: string): Promise<Action
 export async function testBot(history: { role: "user" | "assistant"; content: string }[], message: string) {
   const staff = await requireAdmin();
   const admin = createAdminClient();
-  if (!admin) return { ok: false, reply: "Configure SUPABASE_SERVICE_ROLE_KEY no servidor para testar o bot." };
+  if (!admin) return { ok: false, reply: "Configure o banco (DATA_API_URL e DATA_API_JWT_PRIVATE_KEY) no servidor para testar o bot." };
   const s = await loadChatSettings(admin);
   if (!s) return { ok: false, reply: "Configuração não encontrada." };
   const clean = history.slice(-12).map((h) => ({ role: h.role === "assistant" ? "assistant" as const : "user" as const, content: String(h.content).slice(0, 1500) }));

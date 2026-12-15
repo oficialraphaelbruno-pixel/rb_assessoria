@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireAdmin } from "@/lib/auth";
-import { createClient } from "@/lib/supabase/server";
+import { createClient } from "@/lib/db/server";
 import { PageHeader, Panel } from "@/components/admin/page-header";
 import { ActionButton } from "@/components/admin/action-button";
 import { CorrectionForm } from "@/components/admin/chat-admin";

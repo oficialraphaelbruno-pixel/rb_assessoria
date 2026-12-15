@@ -2,7 +2,8 @@
 
 import { revalidatePath } from "next/cache";
 import { requireAdmin } from "@/lib/auth";
-import { createClient } from "@/lib/supabase/server";
+import { createClient } from "@/lib/db/server";
+import { removeObjects } from "@/lib/storage";
 import { UUID } from "./parse";
 import type { ActionResult } from "./actions";
 
@@ -40,17 +41,11 @@ export async function registerDocument(data: { name: string; path: string; kind:
   return { ok: true, message: "Documento enviado." };
 }
 
-/** Link temporário (5 min) para baixar documento do bucket privado. */
+/** Link de download (rota autenticada: só admin, registra na auditoria). */
 export async function documentLink(id: string): Promise<ActionResult & { url?: string }> {
-  const staff = await requireAdmin();
+  await requireAdmin();
   if (!UUID.test(id)) return { ok: false, error: "Documento inválido." };
-  const db = await createClient();
-  const { data: doc } = await db.from("documents").select("path").eq("id", id).single();
-  if (!doc) return { ok: false, error: "Documento não encontrado." };
-  const { data, error } = await db.storage.from("documents").createSignedUrl(doc.path, 300);
-  if (error) return { ok: false, error: "Não foi possível gerar o link." };
-  await db.from("audit_log").insert({ actor: staff.id, action: "download", entity: "documents", entity_id: id });
-  return { ok: true, url: data.signedUrl };
+  return { ok: true, url: `/admin/documentos/baixar/${id}` };
 }
 
 export async function deleteDocument(id: string): Promise<ActionResult> {
@@ -59,7 +54,7 @@ export async function deleteDocument(id: string): Promise<ActionResult> {
   const db = await createClient();
   const { data: doc } = await db.from("documents").select("path").eq("id", id).single();
   if (!doc) return { ok: false, error: "Documento não encontrado." };
-  await db.storage.from("documents").remove([doc.path]);
+  await removeObjects("documents", [doc.path]);
   await db.from("documents").delete().eq("id", id);
   await db.from("audit_log").insert({ actor: staff.id, action: "delete", entity: "documents", entity_id: id });
   revalidatePath("/admin/documentos");

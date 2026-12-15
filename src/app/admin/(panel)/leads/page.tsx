@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { requireAdmin } from "@/lib/auth";
-import { createClient } from "@/lib/supabase/server";
+import { createClient } from "@/lib/db/server";
 import { PageHeader, Panel } from "@/components/admin/page-header";
 import { LeadBoard, type BoardLead } from "@/components/admin/lead-board";
 import { ManualLeadForm } from "@/components/admin/manual-lead-form";

@@ -1,8 +1,8 @@
 import "server-only";
 import { cache } from "react";
 import { draftMode } from "next/headers";
-import { createPublicClient } from "@/lib/supabase/public";
-import { createClient } from "@/lib/supabase/server";
+import { createPublicClient } from "@/lib/db/public";
+import { createClient } from "@/lib/db/server";
 import type { Faq, PortfolioClient, Plan, Service, Testimonial } from "@/lib/types";
 import { DEFAULT_SETTINGS, type SettingsMap, type SettingKey } from "@/lib/settings-defaults";
 

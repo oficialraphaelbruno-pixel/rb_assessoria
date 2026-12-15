@@ -1,5 +1,5 @@
 import { requireAdmin } from "@/lib/auth";
-import { createClient } from "@/lib/supabase/server";
+import { createClient } from "@/lib/db/server";
 import { PageHeader, Panel } from "@/components/admin/page-header";
 import { ActionButton } from "@/components/admin/action-button";
 import { setUserRole } from "@/lib/admin/system-actions";
@@ -12,7 +12,7 @@ export default async function UsersPage() {
   const { data } = await db.from("profiles").select("*").order("created_at");
   return (
     <>
-      <PageHeader title="Usuários" description="Novos usuários são criados no Supabase (Authentication → Users → Add user) e entram sem acesso. Defina o papel aqui. Cadastro público fica desativado." />
+      <PageHeader title="Usuários" description="Novos usuários são criados no Neon (Auth → Users → Add user) e entram sem acesso no primeiro login. Defina o papel aqui. Cadastro público fica desativado." />
       <Panel>
         <ul className="divide-y divide-mist-100">
           {(data ?? []).map((p) => (

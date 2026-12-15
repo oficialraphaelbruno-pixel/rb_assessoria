@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { chatSchema } from "@/lib/validation";
-import { createAdminClient } from "@/lib/supabase/admin";
+import { createAdminClient } from "@/lib/db/admin";
 import { generateReply, loadChatSettings, monthSpendUsd } from "@/lib/ai/engine";
 import { ipHash, sameOrigin } from "@/lib/security";
 

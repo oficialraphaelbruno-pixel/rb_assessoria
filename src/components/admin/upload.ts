@@ -1,6 +1,4 @@
 "use client";
-import { createClient } from "@/lib/supabase/client";
-import { slugify } from "@/lib/utils";
 
 const MAX_DIM = 2000;
 const ACCEPTED = ["image/jpeg", "image/png", "image/webp", "image/avif", "image/gif"];
@@ -30,17 +28,16 @@ export async function uploadImage(file: File, opts: { category?: string; alt?: s
   if (file.size > MAX_UPLOAD_MB * 1024 * 1024 * 3) throw new Error("Arquivo muito grande.");
   const { blob, width, height, type, ext } = await optimize(file);
   if (blob.size > MAX_UPLOAD_MB * 1024 * 1024) throw new Error(`A imagem otimizada passou de ${MAX_UPLOAD_MB} MB.`);
-  const category = slugify(opts.category || "geral") || "geral";
-  const base = slugify(file.name.replace(/\.[^.]+$/, "")) || "imagem";
-  const path = `${category}/${new Date().getFullYear()}/${crypto.randomUUID().slice(0, 8)}-${base}.${ext}`;
-  const supabase = createClient();
-  const { error: upErr } = await supabase.storage.from("media").upload(path, blob, { contentType: type, cacheControl: "31536000", upsert: false });
-  if (upErr) throw new Error(upErr.message.includes("row-level") ? "Sem permissão para enviar arquivos." : "Falha no envio do arquivo.");
-  const { data: pub } = supabase.storage.from("media").getPublicUrl(path);
-  const { data: { user } } = await supabase.auth.getUser();
-  const { data, error } = await supabase.from("media").insert({
-    path, url: pub.publicUrl, name: file.name.slice(0, 200), category, alt: opts.alt ?? "", mime: type, size_bytes: blob.size, width, height, created_by: user?.id,
-  }).select("*").single();
-  if (error) throw new Error("Arquivo enviado, mas não foi possível registrar na biblioteca.");
+  const fd = new FormData();
+  fd.set("bucket", "media");
+  fd.set("file", new File([blob], `${file.name.replace(/\.[^.]+$/, "")}.${ext}`, { type }));
+  fd.set("name", file.name.slice(0, 200));
+  fd.set("category", opts.category || "geral");
+  fd.set("alt", opts.alt ?? "");
+  fd.set("width", String(width));
+  fd.set("height", String(height));
+  const res = await fetch("/api/admin/upload", { method: "POST", body: fd });
+  const data = await res.json().catch(() => ({ error: "Falha no envio do arquivo." }));
+  if (!res.ok) throw new Error(data.error || "Falha no envio do arquivo.");
   return data as MediaRow;
 }

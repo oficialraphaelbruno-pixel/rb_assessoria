@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { requireAdmin } from "@/lib/auth";
-import { createClient } from "@/lib/supabase/server";
+import { createClient } from "@/lib/db/server";
 import { PageHeader, Panel, StatusBadge } from "@/components/admin/page-header";
 import { NewTransactionButton } from "@/components/admin/finance-forms";
 import { monthRange } from "@/lib/finance";

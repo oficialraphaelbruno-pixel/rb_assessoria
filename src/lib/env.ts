@@ -1,14 +1,10 @@
 import "server-only";
 
-function req(name: string, value: string | undefined) {
-  if (!value) throw new Error(`Variável de ambiente ausente: ${name}`);
-  return value;
-}
-
 export const env = {
-  supabaseUrl: req("NEXT_PUBLIC_SUPABASE_URL", process.env.NEXT_PUBLIC_SUPABASE_URL),
-  supabaseAnonKey: req("NEXT_PUBLIC_SUPABASE_ANON_KEY", process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY),
-  supabaseServiceKey: process.env.SUPABASE_SERVICE_ROLE_KEY || "",
+  /** Banco (Neon Data API) configurado no servidor: URL + chave de assinatura. */
+  dbConfigured: !!process.env.DATA_API_URL && !!process.env.DATA_API_JWT_PRIVATE_KEY,
+  neonAuthUrl: process.env.NEON_AUTH_URL || "",
+  sessionSecretOk: (process.env.SESSION_SECRET || "").length >= 32,
   siteUrl: process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000",
   ipSalt: process.env.IP_HASH_SALT || "rb-dev-salt",
   anthropicKey: process.env.ANTHROPIC_API_KEY || "",

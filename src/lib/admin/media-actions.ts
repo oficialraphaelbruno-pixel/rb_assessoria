@@ -2,8 +2,9 @@
 
 import { revalidatePath } from "next/cache";
 import { requireStaff } from "@/lib/auth";
-import { createClient } from "@/lib/supabase/server";
+import { createClient } from "@/lib/db/server";
 import { slugify } from "@/lib/utils";
+import { removeObjects } from "@/lib/storage";
 import { UUID } from "./parse";
 import type { ActionResult } from "./actions";
 
@@ -46,10 +47,18 @@ export async function deleteMedia(id: string, force = false): Promise<ActionResu
     const usage = await findUsage(m.url);
     if (usage.length) return { ok: false, usage, error: `Esta imagem está em uso: ${usage.join("; ")}.` };
   }
-  const { error: stErr } = await db.storage.from("media").remove([m.path]);
+  const stErr = await removeObjects("media", [m.path]).then(() => null, (e: unknown) => e);
   if (stErr) return { ok: false, error: "Não foi possível remover o arquivo do armazenamento." };
   await db.from("media").delete().eq("id", id);
   await db.from("audit_log").insert({ actor: staff.id, action: "delete", entity: "media", entity_id: id, details: { path: m.path } });
   revalidatePath("/admin/midia");
   return { ok: true, message: "Excluído." };
+}
+
+/** Lista da biblioteca para o seletor de imagens (antes lido direto do navegador). */
+export async function listMedia() {
+  await requireStaff();
+  const db = await createClient();
+  const { data } = await db.from("media").select("*").order("created_at", { ascending: false }).limit(200);
+  return data ?? [];
 }

@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next";
-import { createPublicClient } from "@/lib/supabase/public";
+import { createPublicClient } from "@/lib/db/public";
 
 export const revalidate = 3600;
 

@@ -1,5 +1,5 @@
 import { requireAdmin } from "@/lib/auth";
-import { createClient } from "@/lib/supabase/server";
+import { createClient } from "@/lib/db/server";
 import { PageHeader, Panel } from "@/components/admin/page-header";
 import { ImportForm } from "@/components/admin/import-form";
 import { ReconcileForm } from "@/components/admin/finance-forms";

@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { ImagePlus, Loader2, Search, Upload, X } from "lucide-react";
-import { createClient } from "@/lib/supabase/client";
+import { listMedia } from "@/lib/admin/media-actions";
 import { uploadImage, type MediaRow } from "./upload";
 
 /** Modal da biblioteca de mídia: escolher imagem existente ou enviar nova. */
@@ -16,8 +16,10 @@ export function MediaPicker({ open, onClose, onSelect, category }: { open: boole
   useEffect(() => {
     if (!open) return;
     setLoading(true);
-    createClient().from("media").select("*").order("created_at", { ascending: false }).limit(200)
-      .then(({ data }) => { setItems((data as MediaRow[]) ?? []); setLoading(false); });
+    listMedia()
+      .then((data) => setItems((data as MediaRow[]) ?? []))
+      .catch(() => setItems([]))
+      .finally(() => setLoading(false));
   }, [open]);
 
   if (!open) return null;

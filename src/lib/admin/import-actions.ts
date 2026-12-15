@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { requireAdmin } from "@/lib/auth";
-import { createClient } from "@/lib/supabase/server";
+import { createClient } from "@/lib/db/server";
 import { parseSheet, readUploadSheets, type ClientRow, type LeadRow, type RowError, type SheetKind } from "@/lib/spreadsheet";
 import { syncLeadToResend } from "@/lib/resend";
 

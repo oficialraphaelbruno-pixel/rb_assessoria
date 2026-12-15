@@ -1,10 +1,9 @@
 import { NextResponse } from "next/server";
-import { createClient as createAnon } from "@supabase/supabase-js";
 import { leadSchema } from "@/lib/validation";
-import { createAdminClient } from "@/lib/supabase/admin";
+import { createAdminClient } from "@/lib/db/admin";
+import { createAnonClient } from "@/lib/db/public";
 import { createLead } from "@/lib/leads";
 import { ipHash, sameOrigin } from "@/lib/security";
-import { env } from "@/lib/env";
 
 export const dynamic = "force-dynamic";
 
@@ -39,8 +38,8 @@ export async function POST(req: Request) {
       if (allowed === false) return NextResponse.json({ error: ERRORS.rate_limited }, { status: 429 });
       await createLead(admin, { ...data, ip_hash: hash });
     } else {
-      // Sem chave secreta: usa a RPC pública (validação e rate limit no banco).
-      const anon = createAnon(env.supabaseUrl, env.supabaseAnonKey, { auth: { persistSession: false } });
+      // Alternativa: RPC pública (validação e rate limit no próprio banco).
+      const anon = createAnonClient();
       const { error } = await anon.rpc("submit_lead", {
         p_name: data.name, p_email: data.email, p_phone: data.phone, p_company: data.company, p_service: data.service,
         p_message: data.message, p_consent: true, p_source: data.source, p_utm: data.utm, p_landing_page: data.landing_page, p_marketing: data.marketing,

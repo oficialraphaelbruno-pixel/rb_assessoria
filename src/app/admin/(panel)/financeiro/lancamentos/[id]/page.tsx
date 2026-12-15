@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import { requireAdmin } from "@/lib/auth";
-import { createClient } from "@/lib/supabase/server";
+import { createClient } from "@/lib/db/server";
 import { PageHeader, Panel, StatusBadge } from "@/components/admin/page-header";
 import { ActionButton } from "@/components/admin/action-button";
 import { PaymentForm, TransactionForm } from "@/components/admin/finance-forms";

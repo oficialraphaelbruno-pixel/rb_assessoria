@@ -2,9 +2,7 @@
 import { useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Download, Loader2, Upload } from "lucide-react";
-import { createClient } from "@/lib/supabase/client";
 import { documentLink, registerDocument } from "@/lib/admin/system-actions";
-import { slugify } from "@/lib/utils";
 
 const KINDS = [["contrato", "Contrato"], ["proposta", "Proposta"], ["briefing", "Briefing"], ["nota_fiscal", "Nota fiscal"], ["extrato", "Extrato"], ["outro", "Outro"]];
 
@@ -21,10 +19,14 @@ export function DocumentUpload({ clients }: { clients: { value: string; label: s
       if (!file?.size) return setMsg("Selecione um arquivo.");
       if (file.size > 20 * 1024 * 1024) return setMsg("Máximo de 20 MB.");
       setBusy(true); setMsg("");
-      const ext = (file.name.split(".").pop() || "bin").toLowerCase().replace(/[^a-z0-9]/g, "");
-      const path = `${fd.get("kind")}/${new Date().getFullYear()}/${crypto.randomUUID().slice(0, 8)}-${slugify(file.name.replace(/\.[^.]+$/, "")) || "arquivo"}.${ext}`;
-      const { error } = await createClient().storage.from("documents").upload(path, file, { contentType: file.type || "application/octet-stream" });
-      if (error) { setBusy(false); return setMsg(error.message.includes("mime") ? "Tipo de arquivo não permitido." : "Falha no envio."); }
+      const up = new FormData();
+      up.set("bucket", "documents");
+      up.set("kind", String(fd.get("kind") || "outro"));
+      up.set("file", file);
+      const res = await fetch("/api/admin/upload", { method: "POST", body: up });
+      const body = await res.json().catch(() => ({ error: "Falha no envio." }));
+      if (!res.ok) { setBusy(false); return setMsg(body.error || "Falha no envio."); }
+      const path = String(body.path);
       const r = await registerDocument({ name: file.name, path, kind: String(fd.get("kind")), client_id: (fd.get("client_id") as string) || null, size: file.size, mime: file.type, notes: String(fd.get("notes") || "") });
       setBusy(false); setMsg(r.ok ? "Documento enviado." : r.error ?? "Erro");
       if (r.ok) { ref.current?.reset(); router.refresh(); }

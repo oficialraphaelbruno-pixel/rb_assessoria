@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import { Eye } from "lucide-react";
 import { requireStaff } from "@/lib/auth";
-import { createClient } from "@/lib/supabase/server";
+import { createClient } from "@/lib/db/server";
 import { PageHeader, Panel } from "@/components/admin/page-header";
 import { SettingForm } from "@/components/admin/setting-form";
 import { ActionButton } from "@/components/admin/action-button";

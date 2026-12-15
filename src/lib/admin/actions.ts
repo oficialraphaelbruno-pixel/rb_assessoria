@@ -3,8 +3,8 @@
 import { revalidatePath, revalidateTag } from "next/cache";
 import { getResource } from "./resources";
 import { requireAdmin, requireStaff, type Staff } from "@/lib/auth";
-import { createClient } from "@/lib/supabase/server";
-import { CONTENT_TAG } from "@/lib/supabase/public";
+import { createClient } from "@/lib/db/server";
+import { CONTENT_TAG } from "@/lib/db/public";
 import { SETTINGS_SCHEMA } from "@/lib/settings-defaults";
 import { parseFieldValue } from "./parse";
 

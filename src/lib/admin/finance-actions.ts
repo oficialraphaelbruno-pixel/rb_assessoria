@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { requireAdmin } from "@/lib/auth";
-import { createClient } from "@/lib/supabase/server";
+import { createClient } from "@/lib/db/server";
 import { parseBRLToCents } from "@/lib/utils";
 import { parseCsv } from "@/lib/csv";
 import { parseOfx, type StatementLine } from "@/lib/ofx";

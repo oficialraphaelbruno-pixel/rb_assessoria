@@ -1,16 +1,14 @@
 import type { NextConfig } from "next";
 
-const supabaseHost = process.env.NEXT_PUBLIC_SUPABASE_URL
-  ? new URL(process.env.NEXT_PUBLIC_SUPABASE_URL).hostname
-  : "localhost";
-
 const csp = [
   "default-src 'self'",
   "script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://connect.facebook.net",
   "style-src 'self' 'unsafe-inline'",
-  `img-src 'self' data: blob: https://${supabaseHost} https://www.google-analytics.com https://www.facebook.com`,
+  // Imagens do painel são servidas pelo próprio site (/media/...).
+  "img-src 'self' data: blob: https://www.google-analytics.com https://www.facebook.com",
   "font-src 'self' data:",
-  `connect-src 'self' https://${supabaseHost} wss://${supabaseHost} https://www.google-analytics.com https://region1.google-analytics.com`,
+  // O navegador só conversa com o próprio site; banco e login ficam no servidor.
+  "connect-src 'self' https://www.google-analytics.com https://region1.google-analytics.com",
   "frame-ancestors 'none'",
   "base-uri 'self'",
   "form-action 'self'",
@@ -20,8 +18,13 @@ const csp = [
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   images: {
-    remotePatterns: [{ protocol: "https", hostname: supabaseHost, pathname: "/storage/v1/object/public/**" }],
-    formats: ["image/avif", "image/webp"],
+    // Cloudflare Workers Free: sem otimizador de imagens pago. As imagens já
+    // são enviadas em WebP pelo painel e servidas com cache de borda.
+    unoptimized: true,
+  },
+  async rewrites() {
+    // Chave pública (JWKS) usada pela Data API do Neon para validar os tokens do site.
+    return [{ source: "/.well-known/jwks.json", destination: "/api/jwks" }];
   },
   async headers() {
     return [

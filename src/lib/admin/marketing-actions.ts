@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { requireAdmin } from "@/lib/auth";
-import { createClient } from "@/lib/supabase/server";
+import { createClient } from "@/lib/db/server";
 import { syncLeadToResend, unsubscribeInResend } from "@/lib/resend";
 import { UUID } from "./parse";
 import type { ActionResult } from "./actions";

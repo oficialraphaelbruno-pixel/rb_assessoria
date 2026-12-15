@@ -2,7 +2,7 @@
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { Loader2, LogIn } from "lucide-react";
-import { createClient } from "@/lib/supabase/client";
+import { requestResetAction, signInAction } from "@/lib/auth-actions";
 
 export function LoginForm() {
   const router = useRouter();
@@ -16,16 +16,15 @@ export function LoginForm() {
     const fd = new FormData(e.currentTarget);
     const email = String(fd.get("email") || "").trim();
     setBusy(true); setError(""); setInfo("");
-    const supabase = createClient();
     if (mode === "reset") {
-      await supabase.auth.resetPasswordForEmail(email, { redirectTo: `${location.origin}/admin/auth/callback?next=/admin/redefinir-senha` });
-      setInfo("Se o e-mail estiver cadastrado, você receberá um link para redefinir a senha.");
+      const r = await requestResetAction(email);
+      setInfo(r.ok ? r.message ?? "" : r.error);
       setBusy(false);
       return;
     }
-    const { error } = await supabase.auth.signInWithPassword({ email, password: String(fd.get("password") || "") });
+    const r = await signInAction(email, String(fd.get("password") || ""));
     setBusy(false);
-    if (error) { setError("E-mail ou senha inválidos."); return; }
+    if (!r.ok) { setError(r.error); return; }
     router.replace("/admin");
     router.refresh();
   }

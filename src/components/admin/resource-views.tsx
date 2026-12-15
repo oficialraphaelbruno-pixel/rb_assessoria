@@ -4,7 +4,7 @@ import { Eye, Plus, Search } from "lucide-react";
 import { getResource } from "@/lib/admin/resources";
 import { deleteResource, saveResource, setResourceStatus } from "@/lib/admin/actions";
 import { requireAdmin, requireStaff } from "@/lib/auth";
-import { createClient } from "@/lib/supabase/server";
+import { createClient } from "@/lib/db/server";
 import { ResourceForm } from "./resource-form";
 import { ActionButton } from "./action-button";
 import { PageHeader, Panel, StatusBadge } from "./page-header";

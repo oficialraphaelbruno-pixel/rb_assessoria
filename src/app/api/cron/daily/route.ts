@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { createAdminClient } from "@/lib/supabase/admin";
+import { createAdminClient } from "@/lib/db/admin";
 import { env } from "@/lib/env";
 import { sendAdminEmail } from "@/lib/notify";
 

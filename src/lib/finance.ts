@@ -1,5 +1,5 @@
 import "server-only";
-import type { SupabaseClient } from "@supabase/supabase-js";
+import type { Db as SupabaseClient } from "@/lib/db/client";
 
 export interface Tx { id: string; kind: "receita" | "despesa"; description: string; amount_cents: number; paid_amount_cents: number | null; due_date: string; paid_at: string | null; status: string; effective_status: string; category_name: string | null; client_name: string | null; client_id: string | null; expense_type: string | null; recurrence: string }
 

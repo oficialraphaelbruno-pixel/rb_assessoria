@@ -91,3 +91,15 @@ describe("geração do modelo .xlsx (sem exceljs)", () => {
     expect(r.rows[0].data).toMatchObject({ name: "Ana & Cia <teste>", company: "Escolinha" });
   });
 });
+
+describe("nomes de arquivo no armazenamento", () => {
+  it("aceita caminhos gerados pelo painel e recusa travessia", async () => {
+    const { safeObjectName, mimeFromName } = await import("@/lib/storage");
+    expect(safeObjectName("geral/2026/ab12cd34-logo.webp")).toBe(true);
+    expect(safeObjectName("../etc/passwd")).toBe(false);
+    expect(safeObjectName("geral/../../x.png")).toBe(false);
+    expect(safeObjectName("/abs.png")).toBe(false);
+    expect(safeObjectName("Maiuscula.PNG")).toBe(false);
+    expect(mimeFromName("a/b.webp")).toBe("image/webp");
+  });
+});

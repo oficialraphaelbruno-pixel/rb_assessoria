@@ -1,15 +1,15 @@
 import "server-only";
 import { cache } from "react";
 import { redirect } from "next/navigation";
-import { createClient } from "@/lib/supabase/server";
+import { createClient, currentUser } from "@/lib/db/server";
 
 export interface Staff { id: string; email: string; role: "admin" | "editor"; full_name: string | null }
 
-/** Usuário autenticado com papel de equipe (admin/editor), validado no servidor do Supabase. */
+/** Usuário autenticado com papel de equipe (admin/editor), validado no servidor (sessão assinada + RLS). */
 export const getStaff = cache(async (): Promise<Staff | null> => {
-  const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
+  const user = await currentUser();
   if (!user) return null;
+  const supabase = await createClient();
   const { data: profile } = await supabase.from("profiles").select("role, full_name").eq("id", user.id).maybeSingle();
   if (!profile || (profile.role !== "admin" && profile.role !== "editor")) return null;
   return { id: user.id, email: user.email ?? "", role: profile.role, full_name: profile.full_name };

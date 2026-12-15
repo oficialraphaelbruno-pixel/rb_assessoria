@@ -5,7 +5,9 @@ import { env } from "@/lib/env";
 
 export async function clientIp() {
   const h = await headers();
-  return (h.get("x-real-ip") || h.get("x-forwarded-for")?.split(",")[0] || "unknown").trim();
+  // cf-connecting-ip é definido pela Cloudflare (não pode ser forjado pelo visitante);
+  // x-real-ip/x-forwarded-for ficam como alternativa (Vercel/desenvolvimento).
+  return (h.get("cf-connecting-ip") || h.get("x-real-ip") || h.get("x-forwarded-for")?.split(",")[0] || "unknown").trim();
 }
 
 export async function ipHash() {

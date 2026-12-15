@@ -1,5 +1,5 @@
 import { getStaff } from "@/lib/auth";
-import { createClient } from "@/lib/supabase/server";
+import { createClient } from "@/lib/db/server";
 import { toCsv } from "@/lib/csv";
 import { buildTemplate, clientToSheetRow, COLUMNS } from "@/lib/spreadsheet";
 

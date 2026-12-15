@@ -8,13 +8,20 @@
     "start": "next start",
     "lint": "next lint",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "cf:build": "opennextjs-cloudflare build",
+    "cf:size": "node scripts/cf-size.mjs",
+    "cf:preview": "opennextjs-cloudflare build && opennextjs-cloudflare preview",
+    "cf:setup": "node scripts/cf-setup.mjs",
+    "db:apply": "node scripts/db/aplicar-esquema.mjs",
+    "db:migrate-data": "node scripts/db/migrar-dados.mjs",
+    "db:backup": "node scripts/db/backup.mjs",
+    "db:restore": "node scripts/db/restaurar.mjs"
   },
   "dependencies": {
     "@fontsource-variable/inter": "^5.3.0",
     "@fontsource-variable/montserrat": "^5.3.0",
-    "@supabase/ssr": "^0.12.7",
-    "@supabase/supabase-js": "^2.119.2",
+    "@supabase/postgrest-js": "^2.119.2",
     "clsx": "^2.1.1",
     "fflate": "^0.8.3",
     "lucide-react": "^1.77.0",
@@ -28,6 +35,7 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@neondatabase/serverless": "^1.2.2",
     "@opennextjs/cloudflare": "^1.21.0",
     "@tailwindcss/postcss": "^4.3.5",
     "@types/node": "^26.6.6",

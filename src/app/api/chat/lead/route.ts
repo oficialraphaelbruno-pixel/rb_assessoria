@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { createAdminClient } from "@/lib/supabase/admin";
+import { createAdminClient } from "@/lib/db/admin";
 import { createLead } from "@/lib/leads";
 import { ipHash, sameOrigin } from "@/lib/security";
 

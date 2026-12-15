@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { createAdminClient } from "@/lib/supabase/admin";
+import { createAdminClient } from "@/lib/db/admin";
 import { loadChatSettings } from "@/lib/ai/engine";
 
 export const revalidate = 60;

@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { timingSafeEqual } from "node:crypto";
 import { z } from "zod";
-import { createAdminClient } from "@/lib/supabase/admin";
+import { createAdminClient } from "@/lib/db/admin";
 import { createLead } from "@/lib/leads";
 import { env } from "@/lib/env";
 import { SOURCES } from "@/lib/admin/crm-constants";

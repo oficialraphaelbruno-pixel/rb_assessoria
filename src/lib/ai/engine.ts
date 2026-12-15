@@ -1,5 +1,5 @@
 import "server-only";
-import type { SupabaseClient } from "@supabase/supabase-js";
+import type { Db as SupabaseClient } from "@/lib/db/client";
 import { PROVIDERS, estimateCostUsd, type ChatTurn, type ProviderId } from "./providers";
 
 export interface ChatSettings {
