@@ -1,5 +1,7 @@
 # Publicação e operação
 
+> Migração para Cloudflare Workers + Neon em preparação: veja [MIGRACAO-CLOUDFLARE-NEON.md](MIGRACAO-CLOUDFLARE-NEON.md). Este documento descreve a operação atual (Vercel + Supabase).
+
 ## Estado atual (23/11/2026)
 
 - Vercel: projeto `rb-assessoria` (time Rapha, plano Hobby), região das funções `gru1` (São Paulo), Node 22.

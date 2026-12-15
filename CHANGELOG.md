@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.4.0 — 2026-12-15 (branch migration/cloudflare-neon, não publicada)
+- Infraestrutura preparada para Cloudflare Workers (OpenNext) + Neon (Data API, Neon Auth), custo R$ 0. Ver docs/MIGRACAO-CLOUDFLARE-NEON.md.
+- Mesmas consultas e políticas RLS; usuários mantêm os mesmos ids; arquivos servidos em /media com cache de borda.
+- Worker reduzido para 1,83 MB (planilhas .xlsx sem exceljs; IA por HTTP direto).
+- Login com limite de tentativas por IP/e-mail, sessão em cookie assinado de 5 min, uploads validados no servidor.
+- Testes: 36 unitários, 99/99 de permissões pela Data API, ponta a ponta do painel.
+
 ## 0.3.1 — 2026-11-29
 - Importação tolerante para listas de prospecção: “Nome da empresa”, segmento livre, nível de oportunidade, fontes de guias comerciais, leads sem telefone, colunas extras nas observações e leitura de todas as abas do Excel. Gravação em lotes (até 3.000 linhas).
 - Novos campos nos leads: Segmento, Prioridade e Instagram, com filtros, selos no funil, exportação filtrada e botão “Buscar Instagram”.
