@@ -5,7 +5,7 @@ name: Deploy Cloudflare
 #   (rb-assessoria.<conta>.workers.dev), enquanto o site oficial segue na Vercel
 # - manual (Actions → Deploy Cloudflare → Run workflow) → "preview" gera uma
 #   versão de teste com URL própria, sem afetar o site no ar.
-# Só roda se os segredos CLOUDFLARE_API_TOKEN e CLOUDFLARE_ACCOUNT_ID existirem.
+# Só roda se o segredo CLOUDFLARE_API_TOKEN existir.
 on:
   push:
     branches: [main, migration/cloudflare-neon]
@@ -28,27 +28,18 @@ jobs:
     environment: ${{ (github.ref == 'refs/heads/main' || inputs.target == 'production') && 'production' || 'preview' }}
     env:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-      # Necessários no build para pré-renderizar as páginas públicas com o conteúdo real.
-      DATA_API_URL: ${{ secrets.DATA_API_URL }}
-      DATA_API_JWT_PRIVATE_KEY: ${{ secrets.DATA_API_JWT_PRIVATE_KEY }}
-      DATA_API_JWT_AUDIENCE: rb-assessoria
-      NEXT_PUBLIC_SITE_URL: ${{ vars.SITE_URL }}
+      # O build NÃO usa o banco: as páginas são geradas na primeira visita, no
+      # próprio Worker, com os segredos guardados na Cloudflare (wrangler secret).
+      # Assim o GitHub só precisa do token da Cloudflare.
+      NEXT_PUBLIC_SITE_URL: https://rb-assessoria.projeto-aprovacao.workers.dev
       NEXT_TELEMETRY_DISABLED: "1"
+      WRANGLER_SEND_METRICS: "false"
     steps:
       - name: Verificar segredos
         run: |
-          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+          if [ -z "$CLOUDFLARE_API_TOKEN" ]; then
             echo "::warning::Segredos da Cloudflare não configurados — deploy ignorado."; echo "SKIP=1" >> "$GITHUB_ENV"
           fi
-      - name: Conferir formato dos segredos (sem mostrar valores)
-        if: env.SKIP != '1'
-        run: |
-          ok=1
-          node -e 'const u=(process.env.DATA_API_URL||"").trim(); if(!/^https:\/\/\S+\/rest\/v1\/?$/.test(u)){console.log("::error::DATA_API_URL deve ser só o endereço, começando com https:// e terminando em /rest/v1 (sem aspas, espaços ou a palavra Secret:). Tamanho atual: "+u.length);process.exit(1)}' || ok=0
-          node -e 'try{const k=JSON.parse((process.env.DATA_API_JWT_PRIVATE_KEY||"").trim()); if(k.kty!=="EC"||!k.d) throw 0}catch{console.log("::error::DATA_API_JWT_PRIVATE_KEY deve ser a linha inteira começando com { e terminando com }");process.exit(1)}' || ok=0
-          node -e 'if(!/^[0-9a-f]{32}$/.test((process.env.CLOUDFLARE_ACCOUNT_ID||"").trim())){console.log("::error::CLOUDFLARE_ACCOUNT_ID deve ter 32 letras/números");process.exit(1)}' || ok=0
-          [ "$ok" = 1 ]
       - uses: actions/checkout@v4
         if: env.SKIP != '1'
       - uses: actions/setup-node@v4
@@ -68,3 +59,13 @@ jobs:
       - name: Publicar em produção
         if: env.SKIP != '1' && (github.event_name == 'push' || inputs.target == 'production')
         run: npx wrangler deploy --message="deploy-${GITHUB_SHA::7}"
+      - name: Conferir o site publicado (dados vindos do banco)
+        if: env.SKIP != '1' && (github.event_name == 'push' || inputs.target == 'production')
+        run: |
+          U="$NEXT_PUBLIC_SITE_URL"; sleep 15
+          for p in / /planos /servicos /contato /admin/login /.well-known/jwks.json; do
+            echo "$p → $(curl -s -o /dev/null -w '%{http_code} %{time_total}s' "$U$p")"
+          done
+          echo "imagem do banco → $(curl -s -o /dev/null -w '%{http_code} %{content_type}' "$U/media/geral/2026/8fc2141b-julia-santos-logo.webp")"
+          echo "imagens do banco na home: $(curl -s "$U/" | grep -o '/media/[a-z0-9/._-]*' | sort -u | wc -l)"
+          echo "admin sem login → $(curl -s -o /dev/null -w '%{http_code} %{redirect_url}' "$U/admin")"
