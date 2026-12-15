@@ -84,3 +84,4 @@ jobs:
           for i in 1 2 3 4 5 6; do n=$(curl -s "$U/" | grep -o '/media/[a-z0-9/._-]*' | sort -u | wc -l); [ "$n" -gt 0 ] && break; sleep 10; done
           echo "imagens do banco na home: $n"
           echo "admin sem login → $(curl -s -o /dev/null -w '%{http_code} %{redirect_url}' "$U/admin")"
+          echo "JWKS do Worker: $(curl -s "$U/.well-known/jwks.json" | head -c 120)"

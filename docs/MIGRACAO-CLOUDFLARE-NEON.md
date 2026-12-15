@@ -73,6 +73,12 @@ O SDK oficial do Neon Auth (`@neon/auth`) exige Next.js 16; para não atualizar 
 - Neon: projeto **RB Assessoria**, branch **`teste-migracao`** (separada da branch `production`), com Data API e Neon Auth.
 - Esquema aplicado e conferido; RLS testado pela API real.
 
+### Produção (15/12/2026)
+- A branch testada foi **promovida**: `production` (padrão do projeto) = antiga `teste-migracao`; a branch vazia original virou `vazio-original` (pode ser apagada).
+- Dados recopiados do Supabase (26/26 tabelas conferidas), usuários de teste removidos, `localhost` desligado no Neon Auth.
+- Chaves de produção novas no Worker (assinatura, sessão, salt, cron, webhook); chave nova do Resend.
+- Chave **pública** da Data API em `neon/jwks.json` (GitHub). Ao fazer o merge na `main`, trocar a URL do JWKS no Neon para o caminho da `main` antes de apagar a branch `migration/cloudflare-neon`.
+
 ### Para publicar (após sua aprovação)
 1. **Neon — branch production** (eu faço pelo conector):
    - provisionar Data API (provedor externo, audiência `rb-assessoria`) e Neon Auth;

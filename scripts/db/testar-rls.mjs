@@ -112,7 +112,7 @@ if (process.env.RLS_EDITOR_ID) {
 if (process.env.RLS_ADMIN_ID) {
   const ad = await token("authenticated", process.env.RLS_ADMIN_ID);
   const l = await api(ad, "GET", "/leads?select=id&limit=1", null, "count=exact");
-  check("admin lê leads", l.status === 200, `status ${l.status}`);
+  check("admin lê leads", l.status === 200 || l.status === 206, `status ${l.status}`);
   const pr = await api(ad, "GET", "/profiles?select=id");
   check("admin lê perfis da equipe", rows(pr) >= 1, `linhas ${rows(pr)}`);
   const st = await api(ad, "POST", "/rpc/is_admin", {});
