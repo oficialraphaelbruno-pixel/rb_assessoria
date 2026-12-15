@@ -1,12 +1,14 @@
 name: Deploy Cloudflare
 # Publica o site no Cloudflare Workers.
 # - push na main (depois da sua aprovação/merge) → PRODUÇÃO
+# - push na branch migration/cloudflare-neon → publica o Worker de TESTE
+#   (rb-assessoria.<conta>.workers.dev), enquanto o site oficial segue na Vercel
 # - manual (Actions → Deploy Cloudflare → Run workflow) → "preview" gera uma
 #   versão de teste com URL própria, sem afetar o site no ar.
 # Só roda se os segredos CLOUDFLARE_API_TOKEN e CLOUDFLARE_ACCOUNT_ID existirem.
 on:
   push:
-    branches: [main]
+    branches: [main, migration/cloudflare-neon]
   workflow_dispatch:
     inputs:
       target:
@@ -23,7 +25,7 @@ concurrency:
 jobs:
   deploy:
     runs-on: ubuntu-latest
-    environment: ${{ (github.event_name == 'push' || inputs.target == 'production') && 'production' || 'preview' }}
+    environment: ${{ (github.ref == 'refs/heads/main' || inputs.target == 'production') && 'production' || 'preview' }}
     env:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
       CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
