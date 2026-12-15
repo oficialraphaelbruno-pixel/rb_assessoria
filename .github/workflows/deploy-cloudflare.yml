@@ -64,8 +64,12 @@ jobs:
         run: |
           TOKEN=$(openssl rand -hex 32); echo "::add-mask::$TOKEN"
           printf '%s' "$TOKEN" | npx wrangler secret put REVALIDATE_TOKEN
-          sleep 20
-          curl -s -X POST -H "authorization: Bearer $TOKEN" "$NEXT_PUBLIC_SITE_URL/api/revalidar"; echo
+          # a nova versão leva alguns segundos para chegar a toda a rede: tenta por até 3 min
+          for i in $(seq 1 18); do
+            code=$(curl -s -o /tmp/rv.txt -w '%{http_code}' -X POST -H "authorization: Bearer $TOKEN" "$NEXT_PUBLIC_SITE_URL/api/revalidar")
+            echo "tentativa $i: $code"; [ "$code" = 200 ] && break; sleep 10
+          done
+          [ "$code" = 200 ] || { echo "::warning::Não foi possível atualizar o conteúdo automaticamente (publique algo no painel para atualizar)."; }
           # primeira visita dispara a regeneração em segundo plano
           for p in / /planos /servicos /clubes-e-escolinhas /quem-esta-por-tras-da-rb /clientes-e-projetos; do curl -s -o /dev/null "$NEXT_PUBLIC_SITE_URL$p"; done
       - name: Conferir o site publicado (dados vindos do banco)
@@ -77,5 +81,6 @@ jobs:
             echo "$p → $(curl -s -o /dev/null -w '%{http_code} %{time_total}s' "$U$p")"
           done
           echo "imagem do banco → $(curl -s -o /dev/null -w '%{http_code} %{content_type}' "$U/media/geral/2026/8fc2141b-julia-santos-logo.webp")"
-          echo "imagens do banco na home: $(curl -s "$U/" | grep -o '/media/[a-z0-9/._-]*' | sort -u | wc -l)"
+          for i in 1 2 3 4 5 6; do n=$(curl -s "$U/" | grep -o '/media/[a-z0-9/._-]*' | sort -u | wc -l); [ "$n" -gt 0 ] && break; sleep 10; done
+          echo "imagens do banco na home: $n"
           echo "admin sem login → $(curl -s -o /dev/null -w '%{http_code} %{redirect_url}' "$U/admin")"
