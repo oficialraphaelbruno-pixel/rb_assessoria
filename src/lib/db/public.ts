@@ -12,7 +12,7 @@ export function createPublicClient() {
   const cfg = dbConfigFromEnv();
   if (!cfg) {
     console.warn("[db] DATA_API_URL/DATA_API_JWT_PRIVATE_KEY ausentes: usando conteúdo padrão.");
-    return createUnconfiguredClient();
+    return createUnconfiguredClient({ next: { tags: [CONTENT_TAG], revalidate: 86400 } });
   }
   return createDbClient(cfg, "anon", { fetchInit: { next: { tags: [CONTENT_TAG], revalidate: 86400 } } });
 }

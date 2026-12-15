@@ -14,9 +14,11 @@
   "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "rb-assessoria" }],
   // IDs gerados por `npm run cf:setup` (veja docs/MIGRACAO-CLOUDFLARE-NEON.md).
   "kv_namespaces": [{ "binding": "NEXT_INC_CACHE_KV", "id": "1e3e501eeaec4fd6b9493ba72ecb1fbe" }],
-  // Controle de revalidação (revalidateTag) em Durable Object SQLite (plano gratuito).
-  "durable_objects": { "bindings": [{ "name": "NEXT_TAG_CACHE_DO_SHARDED", "class_name": "DOShardedTagCache" }] },
-  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["DOShardedTagCache"] }],
+  // Durable Object antigo do teste: removido (a revalidação agora usa o KV).
+  "migrations": [
+    { "tag": "v1", "new_sqlite_classes": ["DOShardedTagCache"] },
+    { "tag": "v2", "deleted_classes": ["DOShardedTagCache"] }
+  ],
   // Rotina diária (antes era o Vercel Cron): 11:00 UTC = 08:00 em Brasília.
   "triggers": { "crons": ["0 11 * * *"] },
   "vars": {

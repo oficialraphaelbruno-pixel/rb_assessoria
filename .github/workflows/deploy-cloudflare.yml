@@ -59,10 +59,20 @@ jobs:
       - name: Publicar em produção
         if: env.SKIP != '1' && (github.event_name == 'push' || inputs.target == 'production')
         run: npx wrangler deploy --message="deploy-${GITHUB_SHA::7}"
+      - name: Atualizar o conteúdo do site com o banco (token de uso único)
+        if: env.SKIP != '1' && (github.event_name == 'push' || inputs.target == 'production')
+        run: |
+          TOKEN=$(openssl rand -hex 32); echo "::add-mask::$TOKEN"
+          printf '%s' "$TOKEN" | npx wrangler secret put REVALIDATE_TOKEN
+          sleep 20
+          curl -s -X POST -H "authorization: Bearer $TOKEN" "$NEXT_PUBLIC_SITE_URL/api/revalidar"; echo
+          # primeira visita dispara a regeneração em segundo plano
+          for p in / /planos /servicos /clubes-e-escolinhas /quem-esta-por-tras-da-rb /clientes-e-projetos; do curl -s -o /dev/null "$NEXT_PUBLIC_SITE_URL$p"; done
       - name: Conferir o site publicado (dados vindos do banco)
         if: env.SKIP != '1' && (github.event_name == 'push' || inputs.target == 'production')
         run: |
           U="$NEXT_PUBLIC_SITE_URL"; sleep 15
+          echo "cabeçalhos /contato:"; curl -s -D - -o /dev/null "$U/contato" | head -12
           for p in / /planos /servicos /contato /admin/login /.well-known/jwks.json; do
             echo "$p → $(curl -s -o /dev/null -w '%{http_code} %{time_total}s' "$U$p")"
           done

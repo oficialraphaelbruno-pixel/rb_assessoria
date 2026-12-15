@@ -46,8 +46,14 @@ export type Db = PostgrestClient<any>;
  * sem segredos): toda consulta devolve erro e as páginas públicas usam os
  * textos padrão, em vez de derrubar o build.
  */
-export function createUnconfiguredClient() {
-  const offline: typeof fetch = async () => new Response(JSON.stringify({ message: "Banco não configurado" }), { status: 503, headers: { "content-type": "application/json" } });
+export function createUnconfiguredClient(fetchInit?: FetchInit) {
+  // Faz uma chamada real (que falha na hora) com as mesmas opções de cache:
+  // assim o Next mantém a página como ISR com a tag "content" e ela é
+  // regenerada com o conteúdo do banco quando o site for revalidado.
+  const offline: typeof fetch = async (_input, init) => {
+    try { await fetch("http://127.0.0.1:9/banco-nao-configurado", { ...init, ...fetchInit, signal: AbortSignal.timeout(500) } as RequestInit); } catch { /* esperado */ }
+    return new Response(JSON.stringify({ message: "Banco não configurado" }), { status: 503, headers: { "content-type": "application/json" } });
+  };
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   return new PostgrestClient<any>("http://banco-nao-configurado.invalid", { fetch: offline });
 }
