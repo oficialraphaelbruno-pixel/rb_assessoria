@@ -76,3 +76,18 @@ describe("compatibilidade", () => {
     expect(r.rows[0].data).toMatchObject({ audience: "clube", source: "instagram", stage: "qualificado", estimated_value_cents: 90000, marketing_consent: true });
   });
 });
+
+describe("geração do modelo .xlsx (sem exceljs)", () => {
+  it("gera arquivo que é lido de volta com os mesmos títulos e valores", async () => {
+    const { buildTemplate, readUploadSheets } = await import("@/lib/spreadsheet");
+    const buf = await buildTemplate("leads", [{ name: "Ana & Cia <teste>", company: "Escolinha", phone: "31999998888", estimated_value: 1500 }]);
+    expect(buf.subarray(0, 2).toString()).toBe("PK");
+    const file = new File([new Uint8Array(buf)], "modelo.xlsx", { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
+    const sheets = await readUploadSheets(file);
+    const main = sheets[0];
+    const rows = main.table;
+    expect(JSON.stringify(rows)).toContain("Ana & Cia <teste>");
+    const r = parseSheet("leads", main.table);
+    expect(r.rows[0].data).toMatchObject({ name: "Ana & Cia <teste>", company: "Escolinha" });
+  });
+});

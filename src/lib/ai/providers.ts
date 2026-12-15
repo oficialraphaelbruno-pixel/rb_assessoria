@@ -1,6 +1,4 @@
 import "server-only";
-import Anthropic from "@anthropic-ai/sdk";
-import OpenAI from "openai";
 import { env } from "@/lib/env";
 
 export interface ChatTurn { role: "user" | "assistant"; content: string }
@@ -15,38 +13,78 @@ export interface ChatProvider {
 
 const TIMEOUT_MS = 25_000;
 
+/**
+ * Chamadas HTTP diretas às APIs (sem os SDKs oficiais, que somavam ~1,5 MB ao
+ * Worker da Cloudflare). Mesmo comportamento: timeout de 25 s e 1 nova tentativa
+ * em erro temporário (429/5xx).
+ */
+async function postJson(url: string, headers: Record<string, string>, body: unknown): Promise<Record<string, unknown>> {
+  let lastError = "";
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const res = await fetch(url, {
+      method: "POST",
+      headers: { "content-type": "application/json", ...headers },
+      body: JSON.stringify(body),
+      signal: AbortSignal.timeout(TIMEOUT_MS),
+      cache: "no-store",
+    });
+    if (res.ok) return (await res.json()) as Record<string, unknown>;
+    lastError = `${res.status} ${(await res.text()).slice(0, 300)}`;
+    if (res.status !== 429 && res.status < 500) break;
+    await new Promise((r) => setTimeout(r, 800));
+  }
+  throw new Error(`Falha na API de IA: ${lastError}`);
+}
+
+interface AnthropicResponse {
+  stop_reason?: string;
+  content?: { type: string; text?: string }[];
+  usage?: { input_tokens?: number; output_tokens?: number };
+}
+
 const anthropicProvider: ChatProvider = {
   id: "anthropic",
   available: () => !!env.anthropicKey,
   async generate({ model, system, messages, maxOutputTokens }) {
-    const client = new Anthropic({ apiKey: env.anthropicKey, timeout: TIMEOUT_MS, maxRetries: 1 });
-    const res = await client.messages.create({
-      model,
-      // margem para o raciocínio interno do modelo além do texto visível
-      max_tokens: maxOutputTokens + 1024,
-      system,
-      messages,
-      output_config: { effort: "low" },
-    });
-    if (res.stop_reason === "refusal") {
-      return { text: "", tokensIn: res.usage.input_tokens, tokensOut: res.usage.output_tokens, refused: true };
-    }
-    const text = res.content.flatMap((b) => (b.type === "text" ? [b.text] : [])).join("\n").trim();
-    return { text, tokensIn: res.usage.input_tokens, tokensOut: res.usage.output_tokens };
+    const res = (await postJson(
+      "https://api.anthropic.com/v1/messages",
+      { "x-api-key": env.anthropicKey ?? "", "anthropic-version": "2023-06-01" },
+      {
+        model,
+        // margem para o raciocínio interno do modelo além do texto visível
+        max_tokens: maxOutputTokens + 1024,
+        system,
+        messages,
+        output_config: { effort: "low" },
+      },
+    )) as AnthropicResponse;
+    const tokensIn = res.usage?.input_tokens ?? 0;
+    const tokensOut = res.usage?.output_tokens ?? 0;
+    if (res.stop_reason === "refusal") return { text: "", tokensIn, tokensOut, refused: true };
+    const text = (res.content ?? []).flatMap((b) => (b.type === "text" && b.text ? [b.text] : [])).join("\n").trim();
+    return { text, tokensIn, tokensOut };
   },
 };
+
+interface OpenAIResponse {
+  choices?: { message?: { content?: string | null; refusal?: string | null } }[];
+  usage?: { prompt_tokens?: number; completion_tokens?: number };
+}
 
 const openaiProvider: ChatProvider = {
   id: "openai",
   available: () => !!env.openaiKey,
   async generate({ model, system, messages, maxOutputTokens }) {
-    const client = new OpenAI({ apiKey: env.openaiKey, timeout: TIMEOUT_MS, maxRetries: 1 });
-    const res = await client.chat.completions.create({
-      model,
-      max_completion_tokens: maxOutputTokens + 1024,
-      messages: [{ role: "system", content: system }, ...messages],
-    });
-    const choice = res.choices[0];
+    const res = (await postJson(
+      "https://api.openai.com/v1/chat/completions",
+      { authorization: `Bearer ${env.openaiKey ?? ""}` },
+      {
+        model,
+        max_completion_tokens: maxOutputTokens + 1024,
+        messages: [{ role: "system", content: system }, ...messages],
+      },
+    )) as OpenAIResponse;
+    const choice = res.choices?.[0];
     return {
       text: (choice?.message?.content ?? "").trim(),
       tokensIn: res.usage?.prompt_tokens ?? 0,

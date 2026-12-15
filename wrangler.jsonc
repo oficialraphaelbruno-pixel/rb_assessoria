@@ -1,0 +1,23 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // Worker do site RB Assessoria (Cloudflare Workers Free).
+  "name": "rb-assessoria",
+  "main": "worker.ts",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
+  // Roda o Worker perto do banco (São Paulo) quando isso reduz a latência.
+  "placement": { "mode": "smart" },
+  "observability": { "enabled": true, "head_sampling_rate": 0.2 },
+  "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "rb-assessoria" }],
+  // IDs gerados por `npm run cf:setup` (veja docs/MIGRACAO-CLOUDFLARE-NEON.md).
+  "kv_namespaces": [{ "binding": "NEXT_INC_CACHE_KV", "id": "<KV_NAMESPACE_ID>" }],
+  "d1_databases": [{ "binding": "NEXT_TAG_CACHE_D1", "database_name": "rb-assessoria-tag-cache", "database_id": "<D1_DATABASE_ID>" }],
+  // Rotina diária (antes era o Vercel Cron): 11:00 UTC = 08:00 em Brasília.
+  "triggers": { "crons": ["0 11 * * *"] },
+  "vars": {
+    "NEXT_PUBLIC_SITE_URL": "https://rb-assessoria.workers.dev",
+    "STORAGE_DRIVER": "db"
+  }
+  // Segredos (NUNCA neste arquivo): wrangler secret put <NOME> — lista em .env.example
+}

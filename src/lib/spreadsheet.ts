@@ -1,5 +1,5 @@
 import "server-only";
-import ExcelJS from "exceljs";
+import { buildXlsx, type SheetSpec } from "@/lib/xlsx-writer";
 import readXlsxFile from "read-excel-file/node";
 import { parseCsv } from "@/lib/csv";
 import { parseBRLToCents } from "@/lib/utils";
@@ -71,54 +71,52 @@ export const COLUMNS: Record<SheetKind, Column[]> = {
 };
 
 const SHEET_NAME: Record<SheetKind, string> = { leads: "Leads", clientes: "Clientes" };
-const NAVY = "FF0D3845";
-const TURQ = "FF34B4B2";
 
 /** Gera o modelo .xlsx com cabeçalho, listas suspensas e aba de instruções. */
 export async function buildTemplate(kind: SheetKind, rows: Record<string, string | number | null>[] = []) {
-  const wb = new ExcelJS.Workbook();
-  wb.creator = "RB Assessoria & Comunicação";
   const cols = COLUMNS[kind];
-  const ws = wb.addWorksheet(SHEET_NAME[kind], { views: [{ state: "frozen", ySplit: 1 }] });
-  ws.columns = cols.map((c) => ({ header: c.header + (c.required ? " *" : ""), key: c.key, width: c.width }));
-  const head = ws.getRow(1);
-  head.height = 30;
-  head.eachCell((cell) => {
-    cell.font = { bold: true, color: { argb: "FFFFFFFF" } };
-    cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: NAVY } };
-    cell.alignment = { vertical: "middle", wrapText: true };
-    cell.border = { bottom: { style: "medium", color: { argb: TURQ } } };
-  });
-  rows.forEach((r) => ws.addRow(r));
   const lastRow = Math.max(rows.length + 1, 1000);
-  cols.forEach((c, i) => {
-    const col = ws.getColumn(i + 1);
-    if (c.options) {
-      for (let r = 2; r <= lastRow; r++) {
-        ws.getCell(r, i + 1).dataValidation = {
-          type: "list", allowBlank: true, formulae: [`"${c.options.join(",")}"`],
-          showErrorMessage: true, errorTitle: "Valor inválido", error: `Use: ${c.options.join(", ")}`,
-        };
-      }
-    }
-    col.alignment = { vertical: "top", wrapText: c.key === "notes" };
-  });
-  ws.autoFilter = { from: { row: 1, column: 1 }, to: { row: 1, column: cols.length } };
+  const main: SheetSpec = {
+    name: SHEET_NAME[kind],
+    freezeHeader: true,
+    autoFilter: true,
+    columns: cols.map((c) => ({ width: c.width, style: c.key === "notes" ? "wrap" as const : "top" as const })),
+    rows: [
+      { cells: cols.map((c) => c.header + (c.required ? " *" : "")), style: "header", height: 30 },
+      ...rows.map((r) => ({ cells: cols.map((c) => r[c.key] ?? null) })),
+    ],
+    validations: cols.flatMap((c, i) => c.options
+      ? [{ col: i, options: c.options, toRow: lastRow, errorTitle: "Valor inválido", error: `Use: ${c.options.join(", ")}` }]
+      : []),
+  };
 
-  const help = wb.addWorksheet("Instruções");
-  help.columns = [{ header: "Coluna", key: "c", width: 30 }, { header: "Obrigatória", key: "o", width: 12 }, { header: "Como preencher", key: "h", width: 70 }, { header: "Valores aceitos", key: "v", width: 60 }];
-  help.getRow(1).eachCell((cell) => { cell.font = { bold: true, color: { argb: "FFFFFFFF" } }; cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: NAVY } }; });
-  cols.forEach((c) => help.addRow({ c: c.header, o: c.required ? "Sim" : (kind === "leads" && (c.key === "email" || c.key === "phone") ? "E-mail ou WhatsApp" : "Não"), h: c.help, v: c.options?.join(" · ") ?? "" }));
-  help.addRow({});
-  [
+  const tips = [
     `Preencha a aba “${SHEET_NAME[kind]}” a partir da linha 2 (uma linha por ${kind === "leads" ? "contato" : "cliente"}). Não altere os títulos da linha 1.`,
     "Salve como .xlsx (Excel) ou .csv e envie no painel em “Importar planilha”. Primeiro clique em “Validar” para conferir; depois em “Importar”.",
     kind === "leads"
       ? "Contatos já existentes (mesmo e-mail ou WhatsApp) são ignorados ou atualizados, conforme a opção escolhida na importação."
       : "Clientes já existentes (mesmo e-mail, telefone ou nome) são ignorados ou atualizados, conforme a opção escolhida na importação.",
     "LGPD: só importe contatos obtidos de forma legítima. “Aceita e-mails de marketing” = Sim apenas com autorização expressa da pessoa.",
-  ].forEach((t) => { const r = help.addRow({ c: t }); help.mergeCells(r.number, 1, r.number, 4); r.getCell(1).alignment = { wrapText: true }; r.height = 32; });
-  return Buffer.from(await wb.xlsx.writeBuffer());
+  ];
+  const helpRows: SheetSpec["rows"] = [
+    { cells: ["Coluna", "Obrigatória", "Como preencher", "Valores aceitos"], style: "header" },
+    ...cols.map((c) => ({ cells: [
+      c.header,
+      c.required ? "Sim" : (kind === "leads" && (c.key === "email" || c.key === "phone") ? "E-mail ou WhatsApp" : "Não"),
+      c.help,
+      c.options?.join(" · ") ?? "",
+    ] })),
+    { cells: [] },
+  ];
+  const firstTipRow = helpRows.length + 1;
+  tips.forEach((t) => helpRows.push({ cells: [t], style: "wrap", height: 32 }));
+  const help: SheetSpec = {
+    name: "Instruções",
+    columns: [{ width: 30 }, { width: 12 }, { width: 70 }, { width: 60 }],
+    rows: helpRows,
+    merges: tips.map((_, i) => ({ row: firstTipRow + i, fromCol: 0, toCol: 3 })),
+  };
+  return Buffer.from(buildXlsx([main, help], "RB Assessoria & Comunicação"));
 }
 
 /* ------------------------------------------------------------------ */
