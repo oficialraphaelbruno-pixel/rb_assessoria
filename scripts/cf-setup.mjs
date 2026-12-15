@@ -5,7 +5,7 @@
  *   2. copie .env.example para .env.cloudflare e preencha os valores
  *   3. npm run cf:setup
  * O que faz (tudo no plano gratuito, sem cartão):
- *   - cria o KV (cache de páginas) e o D1 (controle de revalidação) e grava os IDs no wrangler.jsonc;
+ *   - cria o KV (cache de páginas) e grava o ID no wrangler.jsonc (a revalidação usa um Durable Object);
  *   - gera a chave de assinatura da Data API se DATA_API_JWT_PRIVATE_KEY estiver vazia;
  *   - envia os segredos para o Worker (wrangler secret bulk) — nada vai para o Git.
  * Não publica o site: o deploy é feito pelo GitHub Actions ou por `npx wrangler deploy`.
@@ -28,13 +28,6 @@ if (cfg.includes("<KV_NAMESPACE_ID>")) {
   if (!id) { console.error(out); process.exit(1); }
   cfg = cfg.replace("<KV_NAMESPACE_ID>", id);
   console.log(`KV criado: ${id}`);
-}
-if (cfg.includes("<D1_DATABASE_ID>")) {
-  const out = run("npx wrangler d1 create rb-assessoria-tag-cache");
-  const id = /"?database_id"?\s*[:=]\s*"([0-9a-f-]{36})"/.exec(out)?.[1];
-  if (!id) { console.error(out); process.exit(1); }
-  cfg = cfg.replace("<D1_DATABASE_ID>", id);
-  console.log(`D1 criado: ${id}`);
 }
 if (env.NEXT_PUBLIC_SITE_URL) cfg = cfg.replace(/"NEXT_PUBLIC_SITE_URL":\s*"[^"]*"/, `"NEXT_PUBLIC_SITE_URL": "${env.NEXT_PUBLIC_SITE_URL}"`);
 writeFileSync("wrangler.jsonc", cfg);

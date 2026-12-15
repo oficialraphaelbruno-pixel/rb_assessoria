@@ -16,3 +16,7 @@ export default {
   },
 };
 
+
+// Durable Object do controle de revalidação (exigido pelo wrangler.jsonc).
+// @ts-expect-error gerado no build
+export { DOShardedTagCache } from "./.open-next/worker.js";

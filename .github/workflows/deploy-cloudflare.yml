@@ -54,7 +54,7 @@ jobs:
         if: env.SKIP != '1'
       - name: Publicar versão de teste (preview)
         if: env.SKIP != '1' && github.event_name == 'workflow_dispatch' && inputs.target == 'preview'
-        run: npx wrangler versions upload --message "preview ${GITHUB_SHA::7}"
+        run: npx wrangler versions upload --message="preview-${GITHUB_SHA::7}"
       - name: Publicar em produção
         if: env.SKIP != '1' && (github.event_name == 'push' || inputs.target == 'production')
-        run: npx wrangler deploy --message "deploy ${GITHUB_SHA::7}"
+        run: npx wrangler deploy --message="deploy-${GITHUB_SHA::7}"
