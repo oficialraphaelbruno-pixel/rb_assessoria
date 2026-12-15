@@ -11,7 +11,7 @@ Vercel e Supabase continuam intactos e servindo o site atual (`rb-assessoria.ver
 |---|---|---|---|
 | Framework | Next.js 15.5 (App Router, server actions, middleware, ISR por tag) | O mesmo, rodando no Workers via **OpenNext** (`@opennextjs/cloudflare` 1.21) | Total. Sem mudança de rotas, layout, textos ou SEO |
 | Hospedagem | Vercel Hobby + Vercel Cron | Cloudflare Workers Free + Cron Trigger (`worker.ts`) | Total |
-| Cache de páginas | Data Cache da Vercel (`revalidateTag("content")`) | KV (páginas/consultas) + D1 (tags) — gratuitos | Total; o painel continua atualizando o site sem novo deploy |
+| Cache de páginas | Data Cache da Vercel (`revalidateTag("content")`) | KV (páginas, consultas e tags de revalidação — `cloudflare/kv-tag-cache.ts`), gratuito | Total; o painel continua atualizando o site sem novo deploy (até ~60 s para propagar) |
 | Banco | Supabase Postgres 17 | Neon Postgres 18 (São Paulo) | Total: mesmas 26 tabelas, 317 colunas, 48 índices, 34 políticas RLS, 12 triggers, 2 views (assinaturas idênticas conferidas) |
 | Acesso ao banco | supabase-js (PostgREST) com chave anon/service | **Neon Data API** (PostgREST) com tokens ES256 assinados pelo servidor (`anon`, `authenticated`, `service_role`) | As 221 consultas `.from()/.rpc()` do código ficaram iguais |
 | RLS | `auth.uid()` do Supabase | `rb_auth.uid()` (lê o `sub` do token validado pela Data API) | Políticas reaplicadas sem edição (troca automática no script) |
@@ -78,10 +78,9 @@ O SDK oficial do Neon Auth (`@neon/auth`) exige Next.js 16; para não atualizar 
    - provisionar Data API (provedor externo, audiência `rb-assessoria`) e Neon Auth;
    - `npm run db:apply`; limitar compute a 0,25 CU; desativar cadastro público no Neon Auth; ativar "revogar sessões ao redefinir senha";
    - criar no Neon Auth o usuário `oficial.raphaelbruno@gmail.com` e vinculá-lo ao id antigo (perfil admin preservado).
-2. **Cloudflare** (você, 5 min): criar conta gratuita, `npx wrangler login`, preencher `.env.cloudflare` (modelo: `.env.example`) e rodar `npm run cf:setup` — cria KV e D1, gera a chave de assinatura e envia os segredos.
-   Alternativa: me passar um token de API da Cloudflare (permissões Workers/KV/D1) pelo formulário seguro e eu faço.
-3. **GitHub**: segredos `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, `DATA_API_URL`, `DATA_API_JWT_PRIVATE_KEY` e variável `SITE_URL`.
-4. **Versão de teste**: Actions → *Deploy Cloudflare* → `preview` → URL de teste (não afeta nada).
+2. **Cloudflare** — feito no teste: Worker `rb-assessoria`, KV criado, segredos do Worker gravados (`wrangler secret bulk`). Na virada, troco os segredos do Worker pelos de produção (nova chave de assinatura, URL da branch production, novo SESSION_SECRET).
+3. **GitHub**: só o segredo `CLOUDFLARE_API_TOKEN` (já cadastrado). O build não usa o banco; após cada deploy o workflow atualiza o conteúdo com um token de uso único (`/api/revalidar`).
+4. **Versão de teste**: publicada a cada push na branch `migration/cloudflare-neon`.
 5. Apontar a Data API (branch production) para `https://<worker>/.well-known/jwks.json`.
 6. **Janela de virada (~15 min, sem uso do painel)**: `npm run db:migrate-data -- --from-supabase --replace` (copia dados, usuários e arquivos; confere contagens) → publicar em produção (merge na `main` ou Actions → `production`).
 7. Você define a nova senha em **/admin/login → Esqueci minha senha**.
@@ -95,6 +94,7 @@ O SDK oficial do Neon Auth (`@neon/auth`) exige Next.js 16; para não atualizar 
 | Testes unitários (vitest) | **36/36** (inclui tokens ES256, sessão adulterada/expirada, cookies do Neon Auth, nomes de arquivo, planilha .xlsx gerada e lida de volta) |
 | Planilhas-modelo abertas no openpyxl | OK: filtros, listas suspensas, cabeçalho fixo, mescla |
 | Build Next.js e build OpenNext (Cloudflare) | OK; Worker 1,83 MB gzip |
+| **Versão de teste publicada** (`https://rb-assessoria.projeto-aprovacao.workers.dev`, 15/12/2026) | Páginas públicas, `/contato`, login, JWKS: 200; imagens servidas do banco; home com as imagens reais; `/admin` sem login → login. CPU medida: páginas em cache ~12 ms; regeneração da home ~0,75 s (uma vez por publicação); `/contato` passou a ser em cache (antes 0,3 s a cada visita) |
 | Worker local (workerd/miniflare) | Páginas públicas 200, `/admin` → login, JWKS 200, cron sem segredo 401 (o simulador não acessa a internet a partir deste ambiente) |
 | Esquema Neon × Supabase | Colunas, índices e políticas com assinatura idêntica |
 | **RLS pela Data API real** (visitante, sem acesso, editor, admin, servidor) | **99/99 PASS** |
@@ -109,7 +109,6 @@ O SDK oficial do Neon Auth (`@neon/auth`) exige Next.js 16; para não atualizar 
 | Workers — tamanho | 3 MB gzip | 1,83 MB | 40% |
 | Workers — CPU | 10 ms por requisição | páginas em cache: 1–3 ms; páginas do painel: **a medir** (ver limitações) | — |
 | KV | 100 mil leituras e 1 mil gravações/dia | ~2–5 mil leituras; ~50 gravações/dia (revalidação diária + publicações) | grande |
-| D1 | 5 milhões de linhas lidas/dia | < 50 mil | grande |
 | Neon — compute | 100 CU-h/mês | 0,25 CU × ~3–6 h/dia ativo ≈ 25–45 CU-h (desliga após 5 min parado) | ~2× |
 | Neon — armazenamento | 1 GB | ~15 MB hoje (+ imagens no driver db) | grande |
 | Neon — tráfego | 5 GB/mês | < 0,5 GB (imagens ficam no cache da borda) | ~10× |

@@ -1,13 +1,24 @@
 "use client";
 import Link from "next/link";
-import { useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { CheckCircle2, Loader2, Send } from "lucide-react";
 import { readAttribution } from "./attribution";
 import { cn } from "@/lib/utils";
 
-export function ContactForm({ services, defaultService, source = "site", dark = false, buttonLabel = "Enviar solicitação" }: {
+export function ContactForm({ services, defaultService, source = "site", dark = false, buttonLabel = "Enviar solicitação", serviceFromQuery = false }: {
   services: string[]; defaultService?: string; source?: string; dark?: boolean; buttonLabel?: string;
+  /** Pré-seleciona o serviço a partir de ?servico= no navegador (mantém a página em cache). */
+  serviceFromQuery?: boolean;
 }) {
+  const selectRef = useRef<HTMLSelectElement>(null);
+  const [extraService, setExtraService] = useState<string | null>(null);
+  useEffect(() => {
+    if (!serviceFromQuery) return;
+    const v = new URLSearchParams(window.location.search).get("servico");
+    if (!v || v.length >= 120) return;
+    if (!services.includes(v)) setExtraService(v);
+    requestAnimationFrame(() => { if (selectRef.current) selectRef.current.value = v; });
+  }, [serviceFromQuery, services]);
   const [state, setState] = useState<"idle" | "sending" | "done" | "error">("idle");
   const [error, setError] = useState("");
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
@@ -85,8 +96,9 @@ export function ContactForm({ services, defaultService, source = "site", dark = 
       </div>
       <div className="sm:col-span-2">
         <label htmlFor="cf-service" className={lbl}>Serviço desejado</label>
-        <select id="cf-service" name="service" defaultValue={defaultService ?? ""} className={inp}>
+        <select ref={selectRef} id="cf-service" name="service" defaultValue={defaultService ?? ""} className={inp}>
           <option value="">Ainda não sei / quero orientação</option>
+          {extraService && <option value={extraService}>{extraService}</option>}
           {services.map((s) => <option key={s} value={s}>{s}</option>)}
           <option value="Outro">Outro</option>
         </select>

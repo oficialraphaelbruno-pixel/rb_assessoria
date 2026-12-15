@@ -12,12 +12,10 @@ export const metadata: Metadata = {
   alternates: { canonical: "/contato" },
 };
 
-export default async function ContactPage({ searchParams }: { searchParams: Promise<{ servico?: string }> }) {
-  const { servico } = await searchParams;
+// Página em cache (como as demais); o serviço de ?servico= é pré-selecionado no navegador.
+export default async function ContactPage() {
   const [s, services] = await Promise.all([getSettings(), getServices()]);
-  const titles = services.map((x) => x.title);
-  const def = servico && servico.length < 120 ? servico : undefined;
-  const options = def && !titles.includes(def) ? [def, ...titles] : titles;
+  const options = services.map((x) => x.title);
   const wa = whatsappLink(s.contact.whatsapp_number, s.contact.whatsapp_message);
   const ig = safeUrl(s.contact.instagram_url);
 
@@ -29,7 +27,7 @@ export default async function ContactPage({ searchParams }: { searchParams: Prom
           <div id="orcamento" className="card scroll-mt-28 p-6 sm:p-10 lg:col-span-8">
             <h2 className="text-2xl font-bold text-navy-800">Solicitar orçamento</h2>
             <p className="mt-2 text-mist-600">Preencha os campos e retornaremos pelo contato informado.</p>
-            <div className="mt-8"><ContactForm services={options} defaultService={def} buttonLabel={s.cta_final.button_label || "Enviar solicitação"} /></div>
+            <div className="mt-8"><ContactForm services={options} serviceFromQuery buttonLabel={s.cta_final.button_label || "Enviar solicitação"} /></div>
           </div>
           <aside className="space-y-4 lg:col-span-4">
             {wa && (
