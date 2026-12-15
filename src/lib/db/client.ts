@@ -13,10 +13,16 @@ export interface DbConfig {
 }
 
 export function dbConfigFromEnv(): DbConfig | null {
-  const url = process.env.DATA_API_URL || "";
-  const privateKey = process.env.DATA_API_JWT_PRIVATE_KEY || "";
+  // Tolera espaços e aspas colados por engano nos painéis de segredos.
+  const clean = (v?: string) => (v || "").trim().replace(/^['"]|['"]$/g, "").trim();
+  const url = clean(process.env.DATA_API_URL);
+  const privateKey = clean(process.env.DATA_API_JWT_PRIVATE_KEY);
   if (!url || !privateKey) return null;
-  return { url: url.replace(/\/$/, ""), privateKey, audience: process.env.DATA_API_JWT_AUDIENCE || "rb-assessoria" };
+  if (!/^https:\/\/[^\s]+$/.test(url)) {
+    console.error("[db] DATA_API_URL inválida: deve começar com https:// e não ter espaços.");
+    return null;
+  }
+  return { url: url.replace(/\/$/, ""), privateKey, audience: clean(process.env.DATA_API_JWT_AUDIENCE) || "rb-assessoria" };
 }
 
 type FetchInit = RequestInit & { next?: { tags?: string[]; revalidate?: number | false } };

@@ -41,6 +41,14 @@ jobs:
           if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
             echo "::warning::Segredos da Cloudflare não configurados — deploy ignorado."; echo "SKIP=1" >> "$GITHUB_ENV"
           fi
+      - name: Conferir formato dos segredos (sem mostrar valores)
+        if: env.SKIP != '1'
+        run: |
+          ok=1
+          node -e 'const u=(process.env.DATA_API_URL||"").trim(); if(!/^https:\/\/\S+\/rest\/v1\/?$/.test(u)){console.log("::error::DATA_API_URL deve ser só o endereço, começando com https:// e terminando em /rest/v1 (sem aspas, espaços ou a palavra Secret:). Tamanho atual: "+u.length);process.exit(1)}' || ok=0
+          node -e 'try{const k=JSON.parse((process.env.DATA_API_JWT_PRIVATE_KEY||"").trim()); if(k.kty!=="EC"||!k.d) throw 0}catch{console.log("::error::DATA_API_JWT_PRIVATE_KEY deve ser a linha inteira começando com { e terminando com }");process.exit(1)}' || ok=0
+          node -e 'if(!/^[0-9a-f]{32}$/.test((process.env.CLOUDFLARE_ACCOUNT_ID||"").trim())){console.log("::error::CLOUDFLARE_ACCOUNT_ID deve ter 32 letras/números");process.exit(1)}' || ok=0
+          [ "$ok" = 1 ]
       - uses: actions/checkout@v4
         if: env.SKIP != '1'
       - uses: actions/setup-node@v4
