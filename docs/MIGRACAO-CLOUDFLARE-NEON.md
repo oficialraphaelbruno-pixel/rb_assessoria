@@ -99,7 +99,7 @@ O SDK oficial do Neon Auth (`@neon/auth`) exige Next.js 16; para não atualizar 
 | Esquema Neon × Supabase | Colunas, índices e políticas com assinatura idêntica |
 | **RLS pela Data API real** (visitante, sem acesso, editor, admin, servidor) | **99/99 PASS** |
 | Ponta a ponta no navegador contra o Neon de teste | Login (senha errada recusada), usuário sem papel barrado, admin acessa dashboard/leads/clientes/financeiro/mídia/usuários/conteúdo, upload de imagem (bytes idênticos, cache 1 ano), upload de documento, download sem login bloqueado, logout limpa cookies |
-| Migração dos dados reais | **Pendente**: aguardando a chave *secret* do Supabase (a cadastrada tem acesso só de visitante) |
+| **Migração dos dados reais** (Supabase → branch de teste, 15/12/2026) | 26/26 tabelas com contagem igual (505 leads), 4/4 imagens, 17 URLs reescritas para `/media/...`; checksums de conteúdo idênticos (leads, atividades, perfis, textos do site, FAQs, planos, serviços, auditoria, usuários). Painel e site abertos com os dados reais |
 
 ## 7. Custos estimados (todos no plano gratuito)
 
@@ -141,7 +141,8 @@ Nada exige cartão de crédito. O **R2** é opcional; a Cloudflare pede cartão 
 
 ## 10. Checklist para publicação definitiva
 
-- [ ] Chave *secret* do Supabase cadastrada → migração de teste dos dados reais conferida (contagens iguais)
+- [x] Migração de teste dos dados reais conferida (contagens e checksums iguais)
+- [ ] Apagar a secret key do Supabase usada no teste (foi exposta no chat) e criar outra para a virada
 - [ ] Conta Cloudflare criada + `npm run cf:setup` (ou token para eu configurar)
 - [ ] Segredos no GitHub Actions
 - [ ] Versão de teste (`preview`) publicada e revisada por você: site, formulário, chatbot, painel
