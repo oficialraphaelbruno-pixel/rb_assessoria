@@ -10,9 +10,16 @@ export const getStaff = cache(async (): Promise<Staff | null> => {
   const user = await currentUser();
   if (!user) return null;
   const supabase = await createClient();
-  const { data: profile } = await supabase.from("profiles").select("role, full_name").eq("id", user.id).maybeSingle();
+  // O banco gratuito "dorme" após 5 min sem uso: na primeira consulta ao acordar
+  // pode haver erro temporário. Tenta de novo antes de concluir que não há acesso.
+  let profile: { role: string; full_name: string | null } | null = null;
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const { data, error } = await supabase.from("profiles").select("role, full_name").eq("id", user.id).maybeSingle();
+    if (!error) { profile = data; break; }
+    await new Promise((r) => setTimeout(r, 400 * (attempt + 1)));
+  }
   if (!profile || (profile.role !== "admin" && profile.role !== "editor")) return null;
-  return { id: user.id, email: user.email ?? "", role: profile.role, full_name: profile.full_name };
+  return { id: user.id, email: user.email ?? "", role: profile.role as Staff["role"], full_name: profile.full_name };
 });
 
 export async function requireStaff() {
