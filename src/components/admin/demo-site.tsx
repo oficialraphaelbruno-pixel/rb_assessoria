@@ -1,15 +1,10 @@
 import Link from "next/link";
 import type { CSSProperties } from "react";
-import {
-  ArrowLeft, Award, Baby, CalendarCheck, Check, Clock, Crown, Droplets, Flower2, Gift, Hand, Heart, Image as ImageIcon,
-  MapPin, Medal, MessageCircle, Phone, Scissors, ShieldCheck, Shirt, Sparkles, Star, Timer, Trophy, Users,
-} from "lucide-react";
+import { ArrowLeft, Check, Clock, Image as ImageIcon, MapPin, MessageCircle, Phone, Star } from "lucide-react";
 import { Instagram } from "@/components/ui/brand-icons";
-import type { DemoIcon, DemoModel } from "@/lib/demo-models";
+import type { DemoModel } from "@/lib/demo-models";
+import { ICONS } from "./demo-icons";
 
-const ICONS: Record<DemoIcon, typeof Scissors> = {
-  Scissors, Sparkles, Trophy, CalendarCheck, Clock, ShieldCheck, Crown, Award, Users, Shirt, Heart, Flower2, Timer, Gift, Droplets, Hand, Medal, Baby, Star,
-};
 
 /**
  * Site de demonstração (leve, sem JavaScript no navegador) para mostrar ao
@@ -92,7 +87,7 @@ export function DemoSite({ m }: { m: DemoModel }) {
           <h2 className="text-3xl font-extrabold">{m.schedule.title}</h2>
           <div className="mt-8 overflow-hidden rounded-2xl border border-black/10">
             <table className="w-full text-left text-sm">
-              <thead className="bg-[var(--dk)] text-white"><tr><th className="p-3">Categoria</th><th className="p-3">Dias</th><th className="p-3">Horário</th></tr></thead>
+              <thead className="bg-[var(--dk)] text-white"><tr><th className="p-3">{m.category === "Esporte e saúde" && m.slug === "escolinha" ? "Categoria" : "Atendimento"}</th><th className="p-3">Dias</th><th className="p-3">Horário</th></tr></thead>
               <tbody>
                 {m.schedule.rows.map((r, i) => (
                   <tr key={r.label} className={i % 2 ? "bg-[var(--soft)]" : "bg-white"}><td className="p-3 font-semibold">{r.label}</td><td className="p-3">{r.days}</td><td className="p-3">{r.time}</td></tr>
@@ -115,7 +110,7 @@ export function DemoSite({ m }: { m: DemoModel }) {
               <ul className="mt-5 space-y-2 text-sm">
                 {p.items.map((i) => <li key={i} className="flex gap-2"><Check className="h-4 w-4 shrink-0 text-[var(--p)]" />{i}</li>)}
               </ul>
-              <a href="#contato" className={`${btn} mt-6 w-full bg-[var(--p)] text-[var(--op)]`}>Quero esse</a>
+              <a href="#contato" className={`${btn} mt-6 w-full bg-[var(--p)] text-[var(--op)]`}>{m.planCta ?? "Quero esse"}</a>
             </div>
           ))}
         </div>
@@ -125,7 +120,7 @@ export function DemoSite({ m }: { m: DemoModel }) {
       <section id="galeria" className="bg-[var(--soft)] py-14">
         <div className="mx-auto max-w-6xl px-5">
           <h2 className="text-3xl font-extrabold">Galeria</h2>
-          <p className="mt-2 text-sm opacity-70">No site real, aqui entram as fotos do seu espaço e dos seus trabalhos.</p>
+          <p className="mt-2 text-sm opacity-70">{m.galleryNote ?? "No site real, aqui entram as fotos do seu espaço e dos seus trabalhos."}</p>
           <div className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-3">
             {m.gallery.map((g) => (
               <div key={g} className="flex aspect-[4/3] flex-col items-center justify-center gap-2 rounded-xl text-center text-sm font-medium text-white" style={{ background: "var(--grad)" }}>
