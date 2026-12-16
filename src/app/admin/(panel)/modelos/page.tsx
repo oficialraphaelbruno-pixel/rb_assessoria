@@ -8,7 +8,7 @@ export const metadata = { title: "Modelos de site" };
 /** Sites de exemplo para mostrar a prospects (somente no painel, com login). */
 export default async function ModelosPage() {
   await requireStaff();
-  const cards = DEMO_MODELS.map(({ slug, segment, category, pitch, brand, description, icon, theme }) => ({ slug, segment, category, pitch, brand, description, icon, theme }));
+  const cards = DEMO_MODELS.map(({ slug, segment, category, pitch, brand, description, icon, theme, heroImage }) => ({ slug, segment, category, pitch, brand, description, icon, theme, heroImage }));
   return (
     <>
       <PageHeader title="Modelos de site" description="Exemplos prontos para apresentar a prospects. Abra no celular e mostre ao cliente. Nomes, preços e depoimentos são fictícios." />

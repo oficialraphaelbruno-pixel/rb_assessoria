@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils";
 import type { DemoModel } from "@/lib/demo-models";
 import { ICONS } from "./demo-icons";
 
-type Card = Pick<DemoModel, "slug" | "segment" | "category" | "pitch" | "brand" | "description" | "icon" | "theme">;
+type Card = Pick<DemoModel, "slug" | "segment" | "category" | "pitch" | "brand" | "description" | "icon" | "theme" | "heroImage">;
 
 /** Cartões dos modelos com filtro por segmento. */
 export function ModelGrid({ models, categories }: { models: Card[]; categories: readonly string[] }) {
@@ -30,8 +30,10 @@ export function ModelGrid({ models, categories }: { models: Card[]; categories: 
           const I = ICONS[m.icon];
           return (
             <div key={m.slug} className="card flex flex-col overflow-hidden p-0">
-              <Link href={`/admin/modelo/${m.slug}`} target="_blank" className="flex h-32 items-center justify-center" style={{ background: m.theme.gradient }} aria-label={`Abrir modelo ${m.segment}`}>
-                <span className="grid h-14 w-14 place-items-center rounded-full" style={{ background: m.theme.primary, color: m.theme.onPrimary }}><I className="h-7 w-7" /></span>
+              <Link href={`/admin/modelo/${m.slug}`} target="_blank" className="relative flex h-36 items-center justify-center overflow-hidden" style={{ background: m.theme.gradient }} aria-label={`Abrir modelo ${m.segment}`}>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                {m.heroImage && <img src={m.heroImage} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover" />}
+                <span className="relative grid h-14 w-14 place-items-center rounded-full shadow-lg ring-4 ring-white/30" style={{ background: m.theme.primary, color: m.theme.onPrimary }}><I className="h-7 w-7" /></span>
               </Link>
               <div className="flex flex-1 flex-col p-5">
                 <p className="text-xs font-semibold uppercase tracking-wide text-mist-600">{m.category}</p>

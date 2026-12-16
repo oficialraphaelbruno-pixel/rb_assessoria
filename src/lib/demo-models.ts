@@ -41,6 +41,8 @@ export interface DemoModel {
   /** Rótulo do botão dos planos (padrão: "Quero esse"). */
   planCta?: string;
   galleryNote?: string;
+  /** Foto de destaque (gerada por IA no Canva, sem direitos de terceiros). */
+  heroImage?: string;
   plans: { name: string; price: string; period: string; items: string[]; featured?: boolean }[];
   schedule?: { title: string; rows: { label: string; days: string; time: string }[] };
   gallery: string[];
@@ -53,6 +55,7 @@ export interface DemoModel {
 export const DEMO_MODELS: DemoModel[] = [
   {
     slug: "barbearia",
+    heroImage: "/modelos/barbearia.webp",
     segment: "Barbearia",
     category: "Beleza e estética",
     pitch: "Vive de agenda e recorrência: site + agendamento pelo WhatsApp + clube de assinatura aumentam o faturamento fixo.",
@@ -103,6 +106,7 @@ export const DEMO_MODELS: DemoModel[] = [
   },
   {
     slug: "estetica",
+    heroImage: "/modelos/estetica.webp",
     segment: "Estética",
     category: "Beleza e estética",
     pitch: "Ticket alto e decisão por confiança: site com procedimentos, pacotes e avaliação grátis passa credibilidade e gera agendamentos.",
@@ -153,6 +157,7 @@ export const DEMO_MODELS: DemoModel[] = [
   },
   {
     slug: "escolinha",
+    heroImage: "/modelos/escolinha.webp",
     segment: "Escolinha de futebol",
     category: "Esporte e saúde",
     pitch: "Pais pesquisam antes de matricular: horários, valores e aula experimental online reduzem perguntas repetidas e geram matrículas.",
@@ -212,6 +217,7 @@ export const DEMO_MODELS: DemoModel[] = [
   },
   {
     slug: "academia",
+    heroImage: "/modelos/academia.webp",
     segment: "Academia",
     category: "Esporte e saúde",
     pitch: "Concorrência grande e decisão rápida: site com planos claros, aula experimental e horários converte quem pesquisa no Google e no Instagram.",
@@ -262,6 +268,7 @@ export const DEMO_MODELS: DemoModel[] = [
   },
   {
     slug: "salao-de-beleza",
+    heroImage: "/modelos/salao-de-beleza.webp",
     segment: "Salão de beleza",
     category: "Beleza e estética",
     pitch: "Muitos serviços e profissionais: site com tabela de serviços e agendamento pelo WhatsApp tira a dúvida de preço e enche a agenda nos dias fracos.",
@@ -306,6 +313,7 @@ export const DEMO_MODELS: DemoModel[] = [
   },
   {
     slug: "nail-designer",
+    heroImage: "/modelos/nail-designer.webp",
     segment: "Nail designer",
     category: "Beleza e estética",
     pitch: "Profissional autônoma que depende do Instagram: um site com valores, portfólio e agendamento passa profissionalismo e justifica preço maior.",
@@ -350,6 +358,7 @@ export const DEMO_MODELS: DemoModel[] = [
   },
   {
     slug: "petshop",
+    heroImage: "/modelos/petshop.webp",
     segment: "Pet shop",
     category: "Pets",
     pitch: "Tutores pagam bem e voltam todo mês: site com banho e tosa, planos e busca e entrega gera recorrência e agenda cheia.",
@@ -394,6 +403,7 @@ export const DEMO_MODELS: DemoModel[] = [
   },
   {
     slug: "hamburgueria",
+    heroImage: "/modelos/hamburgueria.webp",
     segment: "Hamburgueria",
     category: "Alimentação",
     pitch: "Paga comissão alta nos apps de delivery (em geral de 12% a 27% por pedido): site com cardápio e pedido direto pelo WhatsApp recupera margem e cria base de clientes própria.",
@@ -445,6 +455,7 @@ export const DEMO_MODELS: DemoModel[] = [
   },
   {
     slug: "sushi",
+    heroImage: "/modelos/sushi.webp",
     segment: "Sushi / japonês",
     category: "Alimentação",
     pitch: "Pedido de ticket alto e recorrente: site com combinados e pedido direto evita a comissão dos apps e destaca os combos mais lucrativos.",
@@ -498,3 +509,56 @@ export const DEMO_MODELS: DemoModel[] = [
 export function getDemoModel(slug: string) {
   return DEMO_MODELS.find((m) => m.slug === slug) ?? null;
 }
+
+/* ------------------------------------------------------------------ */
+/* O que a RB pode implementar em cada segmento (mostrado no modelo).  */
+/* ------------------------------------------------------------------ */
+
+/** Incluso em todos os projetos. */
+export const COMMON_FEATURES = [
+  "Painel administrativo: você mesmo altera textos, preços, fotos e horários",
+  "Botão de WhatsApp com mensagem pronta em todas as páginas",
+  "Site rápido, pensado para celular, com domínio próprio",
+  "Google (SEO) e perfil no Google Maps integrados",
+  "Formulário de contato que vira lead no painel",
+  "Privacidade e LGPD (política, consentimento e cookies)",
+];
+
+export const DEMO_FEATURES: Record<string, { title: string; items: string[] }[]> = {
+  barbearia: [
+    { title: "Agenda e clientes", items: ["Agenda online com escolha de barbeiro, serviço e horário", "Controle da agenda pelo painel, com bloqueio de horários e folgas", "Lembrete automático do horário pelo WhatsApp", "Cadastro e histórico de clientes"] },
+    { title: "Vendas", items: ["Clube de assinatura com controle de assinantes", "Cartão fidelidade digital (a cada X cortes, 1 grátis)", "Vitrine de produtos (pomadas, óleos) com pedido pelo WhatsApp", "Cupons e campanhas de datas especiais"] },
+  ],
+  estetica: [
+    { title: "Agenda e atendimento", items: ["Agenda online por procedimento e profissional", "Ficha de anamnese e avaliação digital", "Lembretes de sessão e de retorno pelo WhatsApp", "Controle de pacotes: sessões feitas e restantes"] },
+    { title: "Vendas e confiança", items: ["Página de cada procedimento (indicações, cuidados, perguntas)", "Galeria de antes e depois (com autorização)", "Venda de pacotes e vale-presente", "Captação de leads para campanhas"] },
+  ],
+  escolinha: [
+    { title: "Matrículas e alunos", items: ["Ficha de matrícula online com dados do responsável", "Agendamento de aula experimental", "Controle de alunos por categoria e turma", "Controle de mensalidades e lembrete de vencimento"] },
+    { title: "Comunicação", items: ["Calendário de treinos, jogos e festivais", "Avisos para os pais pelo WhatsApp", "Galeria de fotos de jogos e eventos", "Página de patrocinadores e loja de uniformes"] },
+  ],
+  academia: [
+    { title: "Alunos e aulas", items: ["Agendamento de aula experimental", "Grade de aulas coletivas com reserva de vaga", "Cadastro de alunos e controle de planos", "Lembrete de vencimento da mensalidade"] },
+    { title: "Vendas", items: ["Página de planos com comparativo", "Campanhas de matrícula (promoções e indique um amigo)", "Página de personal trainers", "Captação de leads para remarketing"] },
+  ],
+  "salao-de-beleza": [
+    { title: "Agenda e equipe", items: ["Agenda online por profissional e serviço, com controle no painel", "Bloqueio de horários, folgas e encaixes", "Lembretes automáticos pelo WhatsApp", "Histórico de clientes (fórmulas de coloração, preferências)"] },
+    { title: "Vendas", items: ["Tabela de serviços sempre atualizada", "Pacotes de noiva e festa com orçamento online", "Galeria de transformações", "Vale-presente e campanhas de datas especiais"] },
+  ],
+  "nail-designer": [
+    { title: "Agenda e controle", items: ["Agenda online com controle pelo painel (o mesmo tipo de sistema do estúdio que a RB já atende)", "Controle de manutenções e retorno a cada 20–25 dias", "Lembrete automático pelo WhatsApp", "Cadastro de clientes e preferências"] },
+    { title: "Vendas", items: ["Planos mensais de manutenção", "Portfólio de unhas por estilo", "Cursos e workshops com inscrição online", "Vale-presente"] },
+  ],
+  petshop: [
+    { title: "Agenda e pets", items: ["Agendamento de banho e tosa por porte", "Cadastro do pet (raça, porte, vacinas, observações)", "Agendamento de táxi dog (busca e entrega)", "Aviso no WhatsApp quando o pet estiver pronto"] },
+    { title: "Vendas", items: ["Planos mensais de banho com controle de uso", "Vitrine de rações e acessórios com pedido pelo WhatsApp", "Lembrete de vacina e de próximo banho", "Cartão fidelidade"] },
+  ],
+  hamburgueria: [
+    { title: "Pedidos", items: ["Cardápio digital com fotos, adicionais e observações", "Pedido direto pelo WhatsApp, já montado", "Link de delivery (iFood e outros) para quem preferir o app", "Cardápio por QR Code nas mesas"] },
+    { title: "Fidelização", items: ["Cartão fidelidade digital", "Cupons e promoções do dia", "Horário de funcionamento automático (aberto/fechado)", "Base de clientes para campanhas no WhatsApp"] },
+  ],
+  sushi: [
+    { title: "Pedidos e encomendas", items: ["Cardápio digital com combinados e temakis", "Pedido direto pelo WhatsApp, já montado", "Encomendas para festas com data e horário", "Link de delivery (iFood e outros)"] },
+    { title: "Fidelização", items: ["Reserva de mesa para o rodízio", "Cartão fidelidade e cupons", "Cardápio por QR Code", "Campanhas para a base de clientes"] },
+  ],
+};

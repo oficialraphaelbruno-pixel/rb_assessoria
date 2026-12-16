@@ -1,8 +1,8 @@
 import Link from "next/link";
 import type { CSSProperties } from "react";
-import { ArrowLeft, Check, Clock, Image as ImageIcon, MapPin, MessageCircle, Phone, Star } from "lucide-react";
+import { ArrowLeft, Check, Clock, Image as ImageIcon, LayoutDashboard, MapPin, MessageCircle, Phone, Rocket, Star } from "lucide-react";
 import { Instagram } from "@/components/ui/brand-icons";
-import type { DemoModel } from "@/lib/demo-models";
+import { COMMON_FEATURES, DEMO_FEATURES, type DemoModel } from "@/lib/demo-models";
 import { ICONS } from "./demo-icons";
 
 
@@ -34,12 +34,21 @@ export function DemoSite({ m }: { m: DemoModel }) {
             <a href="#planos" className="hover:text-white">{m.plansTitle}</a>
             <a href="#galeria" className="hover:text-white">Galeria</a>
             <a href="#contato" className="hover:text-white">Contato</a>
+            <a href="#recursos" className="text-[var(--p)] hover:text-white">O que dá para ter</a>
           </nav>
           <a href="#contato" className={`${btn} hidden bg-[var(--p)] py-2 text-[var(--op)] sm:inline-flex`}>{m.hero.cta}</a>
         </div>
         {/* Destaque principal */}
         <section className="relative overflow-hidden">
-          <div className="absolute inset-0 opacity-40" style={{ background: "var(--grad)" }} aria-hidden />
+          {m.heroImage ? (
+            <>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={m.heroImage} alt="" className="absolute inset-0 h-full w-full object-cover" />
+              <div className="absolute inset-0 bg-black/45 bg-gradient-to-r from-black/70 via-black/40 to-transparent" aria-hidden />
+            </>
+          ) : (
+            <div className="absolute inset-0 opacity-40" style={{ background: "var(--grad)" }} aria-hidden />
+          )}
           <div className="relative mx-auto max-w-6xl px-5 py-16 sm:py-24">
             <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[var(--p)]">{m.hero.eyebrow}</p>
             <h1 className="mt-4 max-w-2xl text-4xl font-extrabold leading-tight sm:text-5xl">{m.hero.title}</h1>
@@ -159,6 +168,33 @@ export function DemoSite({ m }: { m: DemoModel }) {
           </div>
         </div>
       </section>
+
+      {/* O que dá para implementar (apresentação da RB ao prospect) */}
+      {DEMO_FEATURES[m.slug] && (
+        <section id="recursos" className="border-y-4 border-[#34b4b2] bg-[#0d3845] py-16 text-white">
+          <div className="mx-auto max-w-6xl px-5">
+            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#34b4b2]">RB Assessoria &amp; Comunicação</p>
+            <h2 className="mt-2 text-3xl font-extrabold">O que dá para colocar no seu site</h2>
+            <p className="mt-2 max-w-2xl text-white/75">Este é só o começo. Montamos o site com os recursos que fazem sentido para o seu negócio:</p>
+            <div className="mt-8 grid gap-5 md:grid-cols-3">
+              {DEMO_FEATURES[m.slug].map((g) => (
+                <div key={g.title} className="rounded-2xl bg-white/5 p-6 ring-1 ring-white/10">
+                  <h3 className="flex items-center gap-2 font-bold"><Rocket className="h-5 w-5 text-[#34b4b2]" />{g.title}</h3>
+                  <ul className="mt-4 space-y-2 text-sm text-white/85">
+                    {g.items.map((i) => <li key={i} className="flex gap-2"><Check className="h-4 w-4 shrink-0 text-[#34b4b2]" />{i}</li>)}
+                  </ul>
+                </div>
+              ))}
+              <div className="rounded-2xl bg-[#34b4b2] p-6 text-[#0b1418]">
+                <h3 className="flex items-center gap-2 font-bold"><LayoutDashboard className="h-5 w-5" />Sempre incluso</h3>
+                <ul className="mt-4 space-y-2 text-sm">
+                  {COMMON_FEATURES.map((i) => <li key={i} className="flex gap-2"><Check className="h-4 w-4 shrink-0" />{i}</li>)}
+                </ul>
+              </div>
+            </div>
+          </div>
+        </section>
+      )}
 
       {/* Contato */}
       <section id="contato" className="bg-[var(--dk)] py-16 text-white">
