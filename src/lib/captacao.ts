@@ -82,7 +82,7 @@ export function lerJson(texto: string): unknown {
   try { return JSON.parse(texto.slice(a, b + 1)); } catch { return null; }
 }
 
-const PADRAO: Record<ReturnType<typeof outreachKind>, RegExp> = { barbearia: /agend/i, beleza: /agend/i, restaurante: /pedido|restaurante|card[aá]pio/i, escolinha: /escolinha/i, clube: /clube/i, geral: /site/i };
+const PADRAO: Record<ReturnType<typeof outreachKind>, RegExp> = { barbearia: /agend/i, beleza: /agend/i, olhar_unhas: /agend/i, estetica: /agend/i, restaurante: /pedido|restaurante|card[aá]pio/i, escolinha: /escolinha/i, clube: /clube/i, geral: /site/i };
 
 const arred = (c: number) => Math.round(c / 1000) * 1000; // de R$ 10 em R$ 10
 
@@ -111,7 +111,7 @@ export function montarSugestao(raw: unknown, lead: OutreachLead, itens: PriceIte
   const outro = itens.find((i) => i.id === o.depois_id && i.id !== item.id);
   const msg = typeof o.mensagem === "string" ? o.mensagem.trim() : "";
   // na primeira mensagem não entram preço, promessa nem campo sem preencher
-  const boa = msg.length >= 60 && msg.length <= 900 && !/R\$|garant|\[|\{|100%/i.test(msg) && lead.company !== "Tera Sushi";
+  const boa = msg.length >= 60 && msg.length <= 1000 && !/R\$|garant|\[|\{|100%/i.test(msg) && lead.company !== "Tera Sushi";
   return {
     itemId: item.id, servico: item.name, motivo: seguro(o.motivo, PROMESSA) ?? item.summary ?? "Serviço mais pedido para este segmento.", depois: outro?.name ?? null,
     mensagem: boa ? msg : outreachMessage(lead, sender), objecao: seguro(o.objecao, PROMESSA),

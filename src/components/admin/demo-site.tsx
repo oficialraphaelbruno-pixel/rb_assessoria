@@ -1,8 +1,8 @@
 import Link from "next/link";
 import type { CSSProperties } from "react";
-import { ArrowLeft, Check, Clock, Image as ImageIcon, LayoutDashboard, MapPin, MessageCircle, Phone, Rocket, Star } from "lucide-react";
+import { ArrowLeft, Check, Clock, LayoutDashboard, MapPin, MessageCircle, Phone, Rocket, Star } from "lucide-react";
 import { Instagram } from "@/components/ui/brand-icons";
-import { COMMON_FEATURES, DEMO_FEATURES, type DemoModel } from "@/lib/demo-models";
+import { COMMON_FEATURES, DEMO_FEATURES, galleryImage, type DemoModel } from "@/lib/demo-models";
 import { ICONS } from "./demo-icons";
 
 
@@ -129,12 +129,14 @@ export function DemoSite({ m }: { m: DemoModel }) {
       <section id="galeria" className="bg-[var(--soft)] py-14">
         <div className="mx-auto max-w-6xl px-5">
           <h2 className="text-3xl font-extrabold">Galeria</h2>
-          <p className="mt-2 text-sm opacity-70">{m.galleryNote ?? "No site real, aqui entram as fotos do seu espaço e dos seus trabalhos."}</p>
+          <p className="mt-2 text-sm opacity-70">{m.galleryNote ?? "Ilustrações de exemplo. No site real, aqui entram as fotos do seu espaço e dos seus trabalhos."}</p>
           <div className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-3">
-            {m.gallery.map((g) => (
-              <div key={g} className="flex aspect-[4/3] flex-col items-center justify-center gap-2 rounded-xl text-center text-sm font-medium text-white" style={{ background: "var(--grad)" }}>
-                <ImageIcon className="h-6 w-6 opacity-80" /><span className="px-2">{g}</span>
-              </div>
+            {m.gallery.map((g, i) => (
+              <figure key={g} className="relative aspect-[4/3] overflow-hidden rounded-xl">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={galleryImage(m.slug, i)} alt={`Ilustração: ${g}`} loading="lazy" className="h-full w-full object-cover" />
+                <figcaption className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 to-transparent px-3 pb-2.5 pt-8 text-sm font-medium text-white">{g}</figcaption>
+              </figure>
             ))}
           </div>
         </div>

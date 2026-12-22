@@ -35,7 +35,7 @@ export default async function QueuePage() {
 
   const item = (l0: QueueLead, k: number) => {
     const l = l0 as Row, n = enviadas(l.id);
-    const msg = l.stage === "novo" && l.agent_suggestion ? l.agent_suggestion.mensagem : mensagemFila(l, sender);
+    const msg = l.stage === "novo" && l.agent_suggestion ? l.agent_suggestion.mensagem : mensagemFila(l, sender, n);
     return (
       <li key={l.id} className="py-3">
         <details className="group" open={k === 0}>

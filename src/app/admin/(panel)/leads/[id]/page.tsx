@@ -31,7 +31,7 @@ export default async function LeadPage({ params }: { params: Promise<{ id: strin
   if (!lead) notFound();
   const settings = await getSettings();
   const sender = (settings.founder.name || "Raphael").split(" ")[0];
-  const outreachMsg = lead.stage === "contato" ? followupMessage(lead, sender) : outreachMessage(lead, sender);
+  const outreachMsg = lead.stage === "contato" ? followupMessage(lead, sender, (acts ?? []).filter((a) => a.kind === "whatsapp").length) : outreachMessage(lead, sender);
   const outreachHref = outreachWhatsappLink(lead, outreachMsg);
   const wa = lead.phone ? whatsappLink(lead.phone.replace(/\D/g, "").length <= 11 ? "55" + lead.phone : lead.phone) : null;
   const utm = Object.entries((lead.utm ?? {}) as Record<string, string>);

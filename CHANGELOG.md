@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.7.1 — 2026-12-22
+- **Mensagens de abordagem consultivas**: primeiro entender o dia a dia, depois explicar por que site e painel importam para o segmento, e fechar com uma pergunta fácil. Unhas/cílios e estética ganharam texto próprio. O retorno muda conforme quantas mensagens já foram enviadas. O agente de captação segue o mesmo estilo.
+- **Modelos de site**: novo modelo Lash designer; as galerias dos 10 modelos ganharam 60 ilustrações próprias (SVG em `public/modelos/galeria/`), no lugar dos quadros vazios.
+- Chatbot: respostas sem asteriscos e encaminhamento para atendimento só quando a pessoa pede, reclama ou negocia.
+
 ## 0.7.0 — 2026-12-22
 - **Agente de captação** (Painel → Comercial): lê o link de uma empresa ou o texto copiado do Google, separa os contatos, avisa quem já está no CRM, sugere serviço, mensagem, resposta à objeção e desconto (nunca abaixo do mínimo) e gera o prompt do PDF para colar no Claude.
 - **Abordar hoje**: retornos vencidos e contatos novos até 10 por dia, com resultado em um clique.

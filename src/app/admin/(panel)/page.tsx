@@ -49,6 +49,8 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
   const sender = (siteSettings.founder.name || "Raphael").split(" ")[0];
   const { data: followups } = await db.from("leads").select("id, name, company, phone, next_followup_at, stage, city, segment, audience").lte("next_followup_at", today)
     .not("stage", "in", "(fechado,perdido)").order("next_followup_at").limit(15);
+  const { data: sent } = followups?.length ? await db.from("lead_activities").select("lead_id").eq("kind", "whatsapp").in("lead_id", followups.map((f) => f.id)).limit(500) : { data: [] };
+  const enviadas = (id: string) => (sent ?? []).filter((a) => a.lead_id === id).length;
   const [{ data: leads }, { count: prevLeads }, { data: leads12 }, { count: crmActive }, { count: projActive }, { count: projDone }, { count: chats }, { count: handoffs }, fin] = await Promise.all([
     db.from("leads").select("source, stage, service, created_at").gte("created_at", since),
     db.from("leads").select("id", { count: "exact", head: true }).gte("created_at", prevSince).lt("created_at", since),
@@ -89,7 +91,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
                 <Link href={`/admin/leads/${f.id}`} className="font-medium hover:text-teal-600">{f.name}{f.company ? ` — ${f.company}` : ""}</Link>
                 <span className="flex items-center gap-3">
                   <span className={f.next_followup_at! < today ? "text-red-600" : "text-amber-700"}>{f.next_followup_at! < today ? "Atrasado desde " : "Hoje · "}{f.next_followup_at!.split("-").reverse().join("/")}</span>
-                  {f.stage === "contato" && <OutreachButton leadId={f.id} href={isLikelyMobile(f.phone) ? outreachWhatsappLink(f, followupMessage(f, (siteSettings.founder.name || "Raphael").split(" ")[0])) : null} message={followupMessage(f, (siteSettings.founder.name || "Raphael").split(" ")[0])} compact />}
+                  {f.stage === "contato" && <OutreachButton leadId={f.id} href={isLikelyMobile(f.phone) ? outreachWhatsappLink(f, followupMessage(f, sender, enviadas(f.id))) : null} message={followupMessage(f, sender, enviadas(f.id))} compact />}
                 </span>
               </li>
             ))}

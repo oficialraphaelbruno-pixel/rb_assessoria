@@ -12,13 +12,20 @@ A lista importada tem **505 leads**, sendo **280 de prioridade alta**. O painel 
 São cerca de 200 abordagens novas por mês em dias úteis. Não aumente muito o ritmo: mensagens iguais em volume podem bloquear o WhatsApp.
 
 ## Mensagens por segmento (geradas automaticamente)
-| Segmento | Gancho da mensagem |
-|---|---|
-| Barbearia | menos horários vagos: agenda online, lembretes automáticos, Instagram local |
-| Salão, estética, unhas, cílios, depilação | agenda organizada e novas clientes: agendamento online, lembretes, conteúdo no Instagram |
-| Escolinha de futebol | matrícula online, controle de alunos e mensalidades, captação no Instagram |
-| Clube / liga | site oficial com história, categorias, calendário e patrocinadores; pergunta quem decide no clube |
-| Outros | presença digital: Instagram profissional, site, atendimento no WhatsApp |
+A primeira mensagem abre conversa, não vende: (1) se apresenta, (2) diz que quer entender o dia a dia antes de oferecer, (3) explica por que site e painel importam para aquele segmento, (4) termina com uma pergunta de três opções. A oferta só entra depois que a pessoa responde.
+
+| Segmento | Por que importa | Pergunta sobre |
+|---|---|---|
+| Barbearia | credibilidade antes da visita; agenda, clientes e caixa no painel | horários, faltas ou gente nova |
+| Unhas, cílios e sobrancelhas | trabalhos, valores e cuidados à vista; manutenção de cada cliente | tempo no WhatsApp, manutenção ou clientes novas |
+| Estética | segurança para marcar; fichas e pacotes | agenda, pacotes ou clientes novas |
+| Salão de beleza | serviços e valores na hora; agenda por profissional | encaixes, faltas ou clientes novas |
+| Escolinha de futebol | confiança dos pais; alunos e mensalidades | mensalidades, pais ou alunos novos |
+| Clube / liga | site oficial para famílias e patrocinadores | jogos, patrocínio ou inscrições |
+| Restaurante | canal próprio, sem depender só dos aplicativos | taxas, pedidos ou recompra |
+| Outros | responde às primeiras dúvidas; contatos e agenda | ser encontrado, organização ou recompra |
+
+Retornos: o primeiro retoma a pergunta; do segundo em diante, a mensagem encerra com educação e deixa a porta aberta. O Tera Sushi continua com a mensagem própria.
 
 Na ficha do lead dá para **editar a mensagem** antes de enviar.
 

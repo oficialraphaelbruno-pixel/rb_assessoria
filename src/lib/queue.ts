@@ -17,10 +17,10 @@ export function montarFila(leads: QueueLead[], hoje: string, feitosHoje: number,
   return { retornos, novos: novos.slice(0, vagas), restantes: novos.length };
 }
 
-export function mensagemFila(l: QueueLead, sender: string) {
+export function mensagemFila(l: QueueLead, sender: string, enviadas = 1) {
   const nome = (l.company || l.name).trim();
   if (l.stage === "novo") return outreachMessage(l, sender);
-  if (l.stage === "contato") return followupMessage(l, sender);
+  if (l.stage === "contato") return followupMessage(l, sender, enviadas);
   if (l.stage === "proposta" || l.stage === "negociacao") return retornoProposta(nome, sender);
-  return `Oi! Aqui é o ${sender}, da RB. Ficamos de continuar a conversa sobre a ${nome}. Você tem uns 10 minutos esta semana para eu te mostrar um exemplo?`;
+  return `Oi, tudo bem? Aqui é o ${sender}, da RB. Pensei no que você me contou sobre a ${nome} e queria entender melhor dois pontos para sugerir algo que faça sentido de verdade. Você tem uns 10 minutos esta semana? Me fala o melhor dia e horário para você.`;
 }

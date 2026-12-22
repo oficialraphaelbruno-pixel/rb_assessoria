@@ -41,7 +41,7 @@ export interface DemoModel {
   /** Rótulo do botão dos planos (padrão: "Quero esse"). */
   planCta?: string;
   galleryNote?: string;
-  /** Foto de destaque (gerada por IA no Canva, sem direitos de terceiros). */
+  /** Foto de destaque (ilustração ou imagem gerada por IA). */
   heroImage?: string;
   plans: { name: string; price: string; period: string; items: string[]; featured?: boolean }[];
   schedule?: { title: string; rows: { label: string; days: string; time: string }[] };
@@ -357,6 +357,51 @@ export const DEMO_MODELS: DemoModel[] = [
     finalCta: { title: "Bora deixar suas unhas um luxo?", text: "Garanta seu horário pelo WhatsApp.", button: "Agendar pelo WhatsApp" },
   },
   {
+    slug: "lash-designer",
+    heroImage: "/modelos/lash-designer.svg",
+    segment: "Lash designer",
+    category: "Beleza e estética",
+    pitch: "A cliente entrega o olhar para a lash: quer ver trabalhos, cuidados e valores antes de marcar. O site mostra tudo isso e o painel controla a manutenção de cada cliente.",
+    brand: "Lash Studio Modelo",
+    tagline: "Olhar que fala por você",
+    description: "Site para lash designer com técnicas, valores, cuidados, manutenção, galeria e agendamento.",
+    icon: "Sparkles",
+    theme: { primary: "#d9a184", onPrimary: "#2a1b1a", dark: "#2a1b1a", soft: "#fbf2ec", text: "#2f201d", gradient: "linear-gradient(135deg,#e8c4ae,#b7795a)" },
+    hero: { eyebrow: "Lash designer • Extensão e lash lifting", title: "Um olhar marcante, do jeito que combina com você.", text: "Extensão de cílios com mapeamento para o formato dos seus olhos. Escolha a técnica, veja os valores e agende.", cta: "Agendar horário", secondary: "Ver técnicas" },
+    highlights: [
+      { icon: "Sparkles", title: "Mapeamento do olhar", text: "Curvatura e tamanho pensados para o seu rosto." },
+      { icon: "ShieldCheck", title: "Higiene em cada atendimento", text: "Pinças esterilizadas e materiais descartáveis." },
+      { icon: "CalendarCheck", title: "Manutenção organizada", text: "Lembrete no período certo para manter o volume." },
+    ],
+    servicesTitle: "Técnicas e valores",
+    services: [
+      { name: "Fio a fio", detail: "Efeito natural", price: "R$ 130" },
+      { name: "Volume brasileiro", detail: "Fios em Y, mais preenchido", price: "R$ 150" },
+      { name: "Volume russo", detail: "Leques feitos à mão", price: "R$ 190" },
+      { name: "Lash lifting", detail: "Curvatura nos cílios naturais", price: "R$ 120" },
+      { name: "Manutenção", detail: "De 15 a 20 dias", price: "a partir de R$ 80" },
+      { name: "Remoção", detail: "Com produto próprio", price: "R$ 40" },
+    ],
+    plansTitle: "Planos de manutenção",
+    plans: [
+      { name: "Olhar em dia", price: "R$ 150", period: "/mês", items: ["2 manutenções", "Horário fixo", "Escovinha de brinde"] },
+      { name: "Olhar completo", price: "R$ 210", period: "/mês", items: ["2 manutenções de volume", "Design de sobrancelhas 1x", "Prioridade na agenda"], featured: true },
+    ],
+    gallery: ["Fio a fio", "Volume brasileiro", "Volume russo", "Lash lifting", "Espaço de atendimento", "Materiais"],
+    testimonials: [
+      { name: "Cliente exemplo", text: "Ficou natural, do jeito que eu pedi. Acordo pronta!" },
+      { name: "Cliente exemplo", text: "Ela explicou cada cuidado e me lembrou da manutenção." },
+      { name: "Cliente exemplo", text: "Consegui escolher a técnica pelo site antes de ir." },
+    ],
+    faq: [
+      { q: "Quanto tempo leva?", a: "Em média, de 1h30 a 2h30, conforme a técnica." },
+      { q: "Quando fazer a manutenção?", a: "Em geral, entre 15 e 20 dias, porque os cílios naturais se renovam." },
+      { q: "Quem tem alergia pode fazer?", a: "Conte na ficha antes do horário. A profissional avalia e, em caso de dúvida, orienta procurar um médico." },
+    ],
+    contact: { address: "Rua Exemplo, 70 — Sala 2, Sua Cidade/UF", hours: "Ter a sáb • com agendamento", phone: "(00) 00000-0000", instagram: "@lashstudiomodelo" },
+    finalCta: { title: "Vamos desenhar o seu olhar?", text: "Escolha o melhor horário pelo WhatsApp.", button: "Agendar pelo WhatsApp" },
+  },
+  {
     slug: "petshop",
     heroImage: "/modelos/petshop.webp",
     segment: "Pet shop",
@@ -506,6 +551,9 @@ export const DEMO_MODELS: DemoModel[] = [
   },
 ];
 
+/** Ilustrações da galeria, na mesma ordem de `gallery`. */
+export const galleryImage = (slug: string, i: number) => `/modelos/galeria/${slug}-${i + 1}.svg`;
+
 export function getDemoModel(slug: string) {
   return DEMO_MODELS.find((m) => m.slug === slug) ?? null;
 }
@@ -548,6 +596,10 @@ export const DEMO_FEATURES: Record<string, { title: string; items: string[] }[]>
   "nail-designer": [
     { title: "Agenda e controle", items: ["Agenda online com controle pelo painel (o mesmo tipo de sistema do estúdio que a RB já atende)", "Controle de manutenções e retorno a cada 20–25 dias", "Lembrete automático pelo WhatsApp", "Cadastro de clientes e preferências"] },
     { title: "Vendas", items: ["Planos mensais de manutenção", "Portfólio de unhas por estilo", "Cursos e workshops com inscrição online", "Vale-presente"] },
+  ],
+  "lash-designer": [
+    { title: "Agenda e controle", items: ["Agenda online por técnica, com o tempo certo de cada uma", "Aviso de manutenção de 15 a 20 dias", "Ficha da cliente com alergias, mapeamento e curvatura usada", "Lembrete do horário pelo WhatsApp"] },
+    { title: "Vendas e confiança", items: ["Galeria por técnica (com autorização das clientes)", "Página de cuidados antes e depois", "Planos mensais de manutenção", "Cursos com inscrição online"] },
   ],
   petshop: [
     { title: "Agenda e pets", items: ["Agendamento de banho e tosa por porte", "Cadastro do pet (raça, porte, vacinas, observações)", "Agendamento de táxi dog (busca e entrega)", "Aviso no WhatsApp quando o pet estiver pronto"] },
