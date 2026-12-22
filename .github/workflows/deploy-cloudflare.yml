@@ -90,7 +90,7 @@ jobs:
         run: |
           # Status 200 não garante que a página funcione: aqui o Chrome executa o JavaScript.
           falhou=0
-          for p in / /planos /clientes-e-projetos /contato /admin/login; do
+          for p in / /planos /clientes-e-projetos /clientes-e-projetos/imef /contato /admin/login; do
             html=$(google-chrome --headless=new --no-sandbox --virtual-time-budget=8000 --dump-dom "$NEXT_PUBLIC_SITE_URL$p" 2>/dev/null)
             if echo "$html" | grep -q "Application error"; then echo "::error::$p quebra no navegador"; falhou=1
             elif [ "${#html}" -lt 3000 ]; then echo "::error::$p veio vazia (${#html} caracteres)"; falhou=1

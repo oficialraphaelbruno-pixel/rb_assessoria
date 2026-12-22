@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.6.0 — 2026-12-22
+- **Tera Sushi (prospecto prioritário)**, em Painel → Modelos de site → Tera Sushi: site completo com o cardápio público (126 itens, opções, promoções, 58 bairros com taxa), carrinho e mensagem do pedido; painel do restaurante em demonstração (pedidos, financeiro, cardápio e clientes); mensagens de abordagem, objeções, roteiro e escopo. A demonstração guarda dados só no navegador e não envia nada ao restaurante.
+- Lead “Tera Sushi” no CRM com prioridade alta. Novo segmento de abordagem “Restaurante e delivery”. Celular salvo sem o 9 passa a ser aceito para WhatsApp.
+- Clientes & Projetos: capas próprias, logo vetorizada da Manu Aguilar, páginas reorganizadas (trabalho, serviços, resultados, próximo projeto) e textos feitos só com dados já cadastrados.
+- Publicação: depois do deploy, o GitHub abre o site em um Chrome real e falha se alguma página quebrar.
+
 ## 0.4.0 — 2026-12-15 (branch migration/cloudflare-neon, não publicada)
 - Infraestrutura preparada para Cloudflare Workers (OpenNext) + Neon (Data API, Neon Auth), custo R$ 0. Ver docs/MIGRACAO-CLOUDFLARE-NEON.md.
 - Mesmas consultas e políticas RLS; usuários mantêm os mesmos ids; arquivos servidos em /media com cache de borda.

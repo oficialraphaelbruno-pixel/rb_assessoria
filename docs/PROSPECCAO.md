@@ -35,3 +35,11 @@ Na ficha do lead dá para **editar a mensagem** antes de enviar.
 - Envie em horário comercial e no máximo 1 retorno após a primeira mensagem; sem resposta, mova para **Perdido** com motivo “sem retorno”.
 - Os leads importados não deram consentimento para e-mail marketing: não os adicione à base do Resend sem autorização.
 - Quem pedir para não ser contatado: **Excluir** o lead (LGPD).
+
+## Tera Sushi (proposta pronta)
+
+- **Onde:** Painel → Modelos de site → Tera Sushi. Exige login; não aparece no site público.
+- **Fonte:** cardápio público em delivery.yooga.app/tera-sushi-delivery e perfil do WhatsApp Business, lidos em 22/12/2026. Preços mudam: conferir antes da reunião.
+- **Código:** dados em `src/lib/tera/menu.json` e `data.ts`, textos em `src/lib/tera/abordagem.ts`, telas em `src/components/tera/`, imagens em `public/clientes/tera/`.
+- **Para virar site real:** autorização do restaurante para usar fotos e marca, banco de dados e login próprios, domínio e envio do pedido ao WhatsApp deles.
+- As fotos em `public/` abrem para quem tiver o endereço exato do arquivo; as telas da proposta, não.

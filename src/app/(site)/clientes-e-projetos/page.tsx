@@ -33,7 +33,7 @@ export default async function ClientsPage({ searchParams }: { searchParams: Prom
             </nav>
           )}
           {list.length > 0 ? (
-            <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+            <div className="grid gap-6 md:grid-cols-2">
               {list.map((c, i) => <PortfolioCard key={c.id} c={c} index={i} />)}
             </div>
           ) : (

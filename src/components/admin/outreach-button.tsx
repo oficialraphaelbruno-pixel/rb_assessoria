@@ -21,7 +21,7 @@ export function OutreachButton({ leadId, href, message, compact = false, editabl
 
   return (
     <div className={cn(!compact && "space-y-2")}>
-      {editable && <textarea value={text} onChange={(e) => setText(e.target.value)} rows={5} className="input text-sm" aria-label="Mensagem de abordagem" />}
+      {editable && <textarea value={text} onChange={(e) => setText(e.target.value)} rows={Math.max(5, text.split("\n").reduce((n, l) => n + Math.max(1, Math.ceil(l.length / 75)), 1))} className="input text-sm" aria-label="Mensagem de abordagem" />}
       <div className="flex flex-wrap gap-2">
         {link ? (
           <button type="button" onClick={go} disabled={pending} className={cn("btn-primary", compact ? "px-3 py-1.5 text-xs" : "px-4 py-2 text-xs")}>

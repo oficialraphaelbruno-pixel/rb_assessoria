@@ -151,7 +151,7 @@ export default async function HomePage() {
               <SectionHeading eyebrow="Portfólio" title="Experiência aplicada a segmentos diferentes" text="Cada cliente tem uma realidade. A estratégia precisa respeitar essa diferença." />
               <Link href="/clientes-e-projetos" className="btn-ghost shrink-0">Ver todos <ArrowRight className="h-4 w-4" aria-hidden /></Link>
             </div>
-            <div className="mt-12 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+            <div className="mt-12 grid gap-6 md:grid-cols-2">
               {featured.slice(0, 6).map((c, i) => <PortfolioCard key={c.id} c={c} index={i} />)}
             </div>
           </div>

@@ -51,7 +51,7 @@ export function PortfolioCard({ c, index = 0 }: { c: PortfolioClient; index?: nu
       <Link href={`/clientes-e-projetos/${c.slug}`} className="group flex h-full flex-col overflow-hidden rounded-xl2 border border-mist-200 bg-white shadow-card transition duration-300 hover:-translate-y-1 hover:shadow-glow">
         <div className="relative">
           <CmsImage src={c.cover_url} alt={`Projeto ${c.name}`} className="aspect-[16/10] w-full transition duration-500 group-hover:scale-[1.03]" sizes="(min-width:1024px) 33vw, 100vw" />
-          {c.logo_url && (
+          {c.logo_url && !c.cover_url && (
             <div className="absolute bottom-3 left-3 h-14 w-14 overflow-hidden rounded-xl border border-white bg-white p-1.5 shadow-card">
               <CmsImage src={c.logo_url} alt={`Logo ${c.name}`} fit="contain" className="h-full w-full" sizes="56px" />
             </div>
@@ -61,6 +61,7 @@ export function PortfolioCard({ c, index = 0 }: { c: PortfolioClient; index?: nu
           {c.segment && <p className="text-xs font-semibold uppercase tracking-wider text-teal-500">{c.segment}</p>}
           <h3 className="mt-2 text-lg font-bold text-navy-800">{c.name}</h3>
           {c.summary && <p className="mt-2 flex-1 text-sm leading-relaxed text-mist-600">{c.summary}</p>}
+          {c.metrics[0] && <p className="mt-4 border-t border-mist-200 pt-4 text-sm text-mist-600"><strong className="block font-display text-xl text-navy-800">{c.metrics[0].value}</strong>{c.metrics[0].label}</p>}
           {c.services.length > 0 && (
             <ul className="mt-4 flex flex-wrap gap-1.5">
               {c.services.slice(0, 3).map((s) => <li key={s} className="rounded-full bg-mist-100 px-2.5 py-1 text-xs text-mist-600">{s}</li>)}

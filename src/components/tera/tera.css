@@ -1,0 +1,19 @@
+.tera { --salmao: #f58532; --salmao-claro: #ffe9d8; --cinza: #5c5650; --linha: #e4ded8; background: #fff; color: #000; font-family: "Zen Kaku Gothic New", system-ui, sans-serif; min-height: 100dvh; }
+.tera h1, .tera h2, .tera h3 { font-family: inherit; letter-spacing: 0; }
+.tera .tera-titulo { font-family: "Dela Gothic One", system-ui, sans-serif; font-weight: 400; line-height: 1.12; letter-spacing: -0.01em; }
+.tera :focus-visible { outline: 3px solid #000; outline-offset: 2px; }
+.tera .bt { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-height: 44px; padding: .6rem 1.25rem; border-radius: 6px; background: #000; color: #fff; font-weight: 700; }
+.tera .bt:hover:not(:disabled) { background: #2b2724; }
+.tera .bt:disabled { opacity: .45; }
+.tera .bt-claro { background: #fff; color: #000; box-shadow: inset 0 0 0 1.5px #000; }
+.tera .bt-claro:hover:not(:disabled) { background: var(--salmao-claro); }
+.tera .campo { width: 100%; min-height: 44px; border: 1.5px solid #8b837b; border-radius: 6px; padding: .5rem .75rem; background: #fff; color: #000; }
+.tera dialog { margin: 0; padding: 0; border: 0; max-width: none; max-height: none; color: inherit; background: #fff; }
+.tera dialog::backdrop { background: rgb(0 0 0 / .55); }
+.tera dialog.gaveta { position: fixed; inset: 0 0 0 auto; width: min(30rem, 100vw); height: 100dvh; }
+.tera dialog.prato { position: fixed; inset: 0; margin: auto; width: min(34rem, 100vw); height: fit-content; max-height: 100dvh; }
+@media (min-width: 640px) { .tera dialog.prato { max-height: 90dvh; border-radius: 10px; } }
+@media (prefers-reduced-motion: no-preference) { .tera dialog.gaveta[open] { animation: tera-entra .22s ease-out; } }
+@keyframes tera-entra { from { transform: translateX(2rem); opacity: .4; } }
+.tera .cats { scrollbar-width: none; }
+.tera .cats::-webkit-scrollbar { display: none; }
