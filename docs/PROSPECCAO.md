@@ -43,3 +43,4 @@ Na ficha do lead dá para **editar a mensagem** antes de enviar.
 - **Código:** dados em `src/lib/tera/menu.json` e `data.ts`, textos em `src/lib/tera/abordagem.ts`, telas em `src/components/tera/`, imagens em `public/clientes/tera/`.
 - **Para virar site real:** autorização do restaurante para usar fotos e marca, banco de dados e login próprios, domínio e envio do pedido ao WhatsApp deles.
 - As fotos em `public/` abrem para quem tiver o endereço exato do arquivo; as telas da proposta, não.
+- **Valores:** ficam no histórico do lead (registro “Valores da proposta Tera Sushi”), porque o repositório é público. Cada “Salvar valores” cria um novo registro; vale o mais recente.

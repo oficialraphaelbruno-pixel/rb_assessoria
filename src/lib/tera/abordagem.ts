@@ -5,9 +5,8 @@ export const abordagemTera = (s = "Raphael") =>
 export const retornoTera = (s = "Raphael") =>
   `Oi! Aqui é o ${s}, da RB. Passando para saber se você viu minha mensagem sobre o site do Tera Sushi. Ele já está montado com o cardápio de vocês, então dá para mostrar na prática, sem precisar imaginar. Qual horário fica melhor, antes de vocês abrirem?`;
 
-export const MENSAGENS_TERA = (s = "Raphael") => [
+export const MENSAGENS_TERA = () => [
   { t: "Quando responderem com interesse", m: `Que bom! São 10 minutos, por vídeo ou aí no restaurante. Eu te mostro três coisas:\n\n1. O site, do jeito que o cliente de vocês vai ver no celular.\n2. Um pedido completo: escolher o combo, os molhos, o bairro e a forma de pagamento.\n3. O mesmo pedido no painel, com o financeiro atualizado.\n\nQual dia fica melhor? Posso antes das 18h, para não atrapalhar o movimento.` },
-  { t: "Oferta completa, depois da demonstração", m: `Obrigado pelo tempo! Resumindo o que preparei para o Tera Sushi:\n\n*Site próprio*\nCardápio com fotos, busca, combos com escolha de molhos, taxa por bairro, retirada, horário e mapa. O link é de vocês.\n\n*Pedido organizado*\nO cliente monta tudo no site e o pedido chega completo, com endereço, pagamento e total.\n\n*Painel do restaurante*\nPedidos por etapa (novo, em preparo, saiu, entregue), cardápio com preço editável e botão de esgotado, e lista de clientes com histórico.\n\n*Financeiro*\nRecebido, despesas, quanto sobrou, ticket médio, formas de pagamento, pratos mais pedidos e bairros que mais compram.\n\n*Comigo no dia a dia*\nEu coloco no ar, treino a equipe e fico no WhatsApp para ajustes. Se quiserem, também cuido do Instagram e das campanhas.\n\nO investimento é de [valor de implantação] mais [valor mensal]. Posso preparar a proposta por escrito?` },
   { t: "Depois de enviar a proposta", m: `Oi! Conseguiu olhar a proposta do Tera Sushi? Se ficou alguma dúvida sobre o site, o painel ou o valor, me fala por aqui que eu ajusto. Se estiver tudo certo, o próximo passo é conferir com vocês os preços e as fotos do cardápio.` },
 ];
 
@@ -29,6 +28,7 @@ export const OBJECOES_TERA = [
 export const PERGUNTAS_TERA = [
   "Quantos pedidos vocês fazem em uma sexta e em uma terça?",
   "O que mais atrasa hoje: anotar o pedido, confirmar endereço ou conferir o pagamento?",
+  "Quanto vocês pagam hoje pelo Yooga?",
   "Vocês usam o Yooga só para o cardápio ou também para caixa, impressão e nota?",
   "Como vocês fecham o caixa no fim da noite?",
   "Quem atualiza preço e item esgotado?",

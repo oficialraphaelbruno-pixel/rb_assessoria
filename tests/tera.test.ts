@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { existsSync } from "node:fs";
 import { aplicarAjustes, grupoPendente, mensagemPedido, precoUnitario, selecaoVazia, situacao, TERA_BAIRROS, TERA_MENU, textoOpcoes, total, type Pedido } from "@/lib/tera/data";
 import { isLikelyMobile, outreachKind, outreachMessage, outreachWhatsappLink } from "@/lib/outreach";
+import { lerTabela, ofertaTera, textoTabela, type Tabela } from "@/lib/tera/proposta";
 
 const itens = TERA_MENU.flatMap((c) => c.items);
 describe("Tera Sushi", () => {
@@ -46,5 +47,14 @@ describe("Tera Sushi", () => {
     expect(outreachWhatsappLink(l, "x")).toContain("wa.me/553186086702");
     expect(isLikelyMobile(l.phone)).toBe(true);
     expect(isLikelyMobile("(31) 3333-4444")).toBe(false);
+  });
+  it("proposta: valores voltam iguais do histórico e a oferta segue a opção", () => {
+    const t: Tabela = { site: { setup: 100000, minimo: 50050, mensal: 9900 }, painel: { setup: 234567, minimo: 0, mensal: 12345 }, completo: { setup: 1, minimo: 1, mensal: 100000000 } };
+    expect(lerTabela(textoTabela(t, "completo"))).toEqual({ tabela: t, escolhida: "completo" });
+    expect(lerTabela("outra anotação")).toBeNull();
+    expect(ofertaTera("site", t.site)).not.toMatch(/painel|financeiro/i);
+    expect(ofertaTera("painel", t.painel)).toContain("R$ 2.345,67");
+    expect(ofertaTera("painel", t.painel)).not.toContain("Instagram");
+    expect(ofertaTera("completo", { setup: 0, mensal: 0 })).toContain("[valor mensal]");
   });
 });

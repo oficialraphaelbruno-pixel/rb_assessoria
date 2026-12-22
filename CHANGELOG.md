@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.1 — 2026-12-22
+- Tera Sushi: três opções de proposta com valores editáveis, mensagem de oferta que acompanha a opção e botão para salvar na ficha do lead. Valores e dicas de negociação ficam só no banco (histórico do lead, administradores), nunca no repositório.
+- Ficha do lead do Tera ganhou o atalho “Proposta, mensagens e valores”. Instagram da Manu Aguilar cadastrado.
+
 ## 0.6.0 — 2026-12-22
 - **Tera Sushi (prospecto prioritário)**, em Painel → Modelos de site → Tera Sushi: site completo com o cardápio público (126 itens, opções, promoções, 58 bairros com taxa), carrinho e mensagem do pedido; painel do restaurante em demonstração (pedidos, financeiro, cardápio e clientes); mensagens de abordagem, objeções, roteiro e escopo. A demonstração guarda dados só no navegador e não envia nada ao restaurante.
 - Lead “Tera Sushi” no CRM com prioridade alta. Novo segmento de abordagem “Restaurante e delivery”. Celular salvo sem o 9 passa a ser aceito para WhatsApp.

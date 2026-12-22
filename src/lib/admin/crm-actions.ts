@@ -7,6 +7,7 @@ import { parseBRLToCents } from "@/lib/utils";
 import { UUID } from "./parse";
 import type { ActionResult } from "./actions";
 import { STAGES, SOURCES } from "./crm-constants";
+import { OPCOES, opcaoValida, textoTabela, type Tabela } from "@/lib/tera/proposta";
 
 const STAGE_VALUES: string[] = STAGES.map((s) => s.value);
 
@@ -150,4 +151,21 @@ export async function registerOutreach(id: string, message: string): Promise<Act
   await db.from("lead_activities").insert({ lead_id: id, kind: "whatsapp", content: `Abordagem enviada pelo WhatsApp:\n${message.slice(0, 1500)}`, created_by: staff.id });
   revalidatePath("/admin"); revalidatePath("/admin/leads"); revalidatePath(`/admin/leads/${id}`);
   return { ok: true, message: "Contato registrado. Retorno agendado em 3 dias." };
+}
+
+/** Guarda os valores da proposta do Tera no histórico do lead (só administradores). */
+export async function saveTeraOffer(id: string, escolhida: string, tabela: Tabela): Promise<ActionResult> {
+  if (!UUID.test(id) || !opcaoValida(escolhida)) return { ok: false, error: "Dados inválidos." };
+  for (const o of OPCOES) {
+    const v = tabela?.[o.id];
+    if (!v || [v.setup, v.minimo, v.mensal].some((n) => !Number.isInteger(n) || n < 0 || n > 100_000_000)) return { ok: false, error: `Confira os valores de “${o.nome}”.` };
+    if (v.minimo > v.setup) return { ok: false, error: `Em “${o.nome}”, o mínimo está maior que a implantação.` };
+  }
+  const { staff, db } = await log("tera_offer", "leads", id);
+  const { error } = await db.from("lead_activities").insert({ lead_id: id, kind: "proposta", content: textoTabela(tabela, escolhida), created_by: staff.id });
+  if (error) return { ok: false, error: "Não foi possível salvar. Tente de novo." };
+  const v = tabela[escolhida];
+  const { error: e2 } = await db.from("leads").update({ estimated_value_cents: v.setup + 12 * v.mensal }).eq("id", id);
+  revalidatePath(`/admin/leads/${id}`); revalidatePath("/admin/leads"); revalidatePath("/admin/modelos/tera-sushi");
+  return e2 ? { ok: false, error: "Valores salvos, mas o valor estimado do lead não foi atualizado." } : { ok: true, message: "Salvo na ficha do lead. O valor estimado usa 12 meses." };
 }
