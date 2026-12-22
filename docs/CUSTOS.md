@@ -11,7 +11,7 @@ Valores de referência de novembro/2026 — confirme sempre na página oficial a
 | Resend (e-mail) | Opcional | US$ 0 até 3.000 e-mails/mês (100/dia) | Exige domínio verificado | Só se o volume crescer |
 | IA do chatbot | Opcional | por uso (abaixo) | — | Ao ativar o chatbot |
 
-## IA em uso: Cloudflare Workers AI (US$ 0)
+## IA do agente de captação e reserva do chatbot: Cloudflare Workers AI (US$ 0)
 
 O chatbot e o agente de captação usam a [cota gratuita da Cloudflare](https://developers.cloudflare.com/workers-ai/platform/pricing/): 10.000 neurons por dia, renovados às 21h de Brasília. No plano Free, acima da cota a chamada é recusada e **nada é cobrado**.
 - Estimativa: cerca de 80 respostas do chatbot por dia, ou perto de 250 leituras e sugestões do agente. A cota é a mesma para os dois.
@@ -22,13 +22,12 @@ O chatbot e o agente de captação usam a [cota gratuita da Cloudflare](https://
 | Modelo | Entrada (US$/1M tokens) | Saída (US$/1M tokens) | Custo estimado por conversa* |
 |---|---|---|---|
 | **Claude Haiku 5.5** (Anthropic) | 0,10 | 0,50 | ~US$ 0,002 |
-| GPT-4o mini (OpenAI) | 0,15 | 0,60 | ~US$ 0,003 |
-| GPT-5 mini (OpenAI) | 0,25 | 2,00 | ~US$ 0,007 |
+| **GPT-6 Luna** (OpenAI, escolhido para o chatbot) | 0,10 | 0,50 | ~US$ 0,002 |
 | Claude Sonnet 5.5 (Anthropic) | 2,00 | 10,00 | ~US$ 0,04 |
 
-\* Conversa típica de 6 mensagens com ~2.500 tokens de contexto por mensagem e respostas curtas. Preços OpenAI obtidos de fontes secundárias atualizadas em set–out/2026; confirme em platform.openai.com/pricing.
+\* Conversa típica de 6 mensagens com ~2.500 tokens de contexto por mensagem e respostas curtas. Preços da OpenAI: [tabela oficial](https://developers.openai.com/api/docs/pricing), consultada em dez/2026.
 
-**Recomendação:** começar com **Claude Haiku 5.5** — na análise de custo ele saiu mais barato que os modelos “mini” da OpenAI, com qualidade adequada para atendimento com base de conhecimento. Por isso, a análise **não confirmou** a preferência inicial pela OpenAI. A troca de provedor é feita no painel (camada de abstração pronta, as duas integrações estão implementadas). Com o limite padrão de US$ 5/mês, isso cobre ~2.000 conversas.
+**Em uso:** OpenAI com **GPT-6 Luna**, por escolha da RB. O GPT-4o mini será [desligado em 14/01/2027](https://developers.openai.com/api/docs/deprecations), por isso saiu da lista. Sem chave, ou se a OpenAI falhar, a IA gratuita da Cloudflare responde no lugar. Raciocínio também conta como saída, então o custo real pode ficar um pouco acima da estimativa.
 
 Importante: assinaturas **ChatGPT Plus / Claude Pro não dão créditos de API**. É preciso criar conta de API (console.anthropic.com ou platform.openai.com), cadastrar cartão e gerar uma chave.
 

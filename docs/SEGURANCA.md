@@ -20,7 +20,7 @@
 | IA | Prompt fixo contra injeção; sem acesso a dados internos; limites de custo; resposta estática em falha. |
 | Propostas | Link com código aleatório de 192 bits, fora do Google; rascunho não abre; aceite confere versão, prazo e origem; proposta aceita não é editável. Quem tiver o link consegue abrir e responder. |
 | Agente de captação | Só administradores. Contatos que não estão no texto colado são descartados. O servidor só abre links do Google por HTTPS. |
-| Preços | Valores e mínimos ficam no banco, só para administradores. Nunca no repositório, que é público, nem no chatbot. |
+| Preços | Valores e mínimos ficam no banco, só para administradores. Nunca no repositório, que é público, nem no chatbot. O chatbot só recebe os preços já publicados em /planos. |
 | Auditoria | `audit_log` para criação/edição/publicação/exclusão, baixas financeiras, exportações e downloads. |
 | Erros | Mensagens genéricas ao usuário; detalhes só no log do servidor. |
 | Cabeçalhos | CSP, HSTS, X-Frame-Options DENY, nosniff, Referrer-Policy, Permissions-Policy; `/admin` com `noindex` e `no-store`. |

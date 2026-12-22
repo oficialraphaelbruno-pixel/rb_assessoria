@@ -1,6 +1,6 @@
 import "server-only";
 import type { Db as SupabaseClient } from "@/lib/db/client";
-import { PROVIDERS, estimateCostUsd, type ChatTurn, type ProviderId } from "./providers";
+import { MODEL_SUGGESTIONS, PROVIDERS, estimateCostUsd, type ChatTurn, type ProviderId } from "./providers";
 
 export interface ChatSettings {
   enabled: boolean; provider: ProviderId; model: string; assistant_name: string; welcome_message: string;
@@ -57,6 +57,14 @@ ${siteContext}
 ${kb}`;
 }
 
+const reais = (cents: number) => (cents / 100).toLocaleString("pt-BR", { minimumFractionDigits: cents % 100 ? 2 : 0 });
+
+/** Planos do site para o contexto: o preço só aparece se estiver publicado em /planos. */
+export function planLines(plans: { name: string; price_cents: number | null; setup_cents: number | null; billing_period: string }[]) {
+  const periodo: Record<string, string> = { mensal: " por mês", anual: " por ano" };
+  return plans.map((p) => `- ${p.name}: ${p.price_cents == null ? "sob consulta" : `R$ ${reais(p.price_cents)}${periodo[p.billing_period] ?? ""}`}${p.price_cents != null && p.setup_cents ? `, mais implantação de R$ ${reais(p.setup_cents)}` : ""}`);
+}
+
 export interface RunChatResult {
   reply: string; handoff: boolean; isFallback: boolean; tokensIn: number; tokensOut: number; costUsd: number; provider?: string; model?: string;
 }
@@ -68,16 +76,21 @@ export async function generateReply(admin: SupabaseClient, s: ChatSettings, hist
     console.warn("[chat] fallback:", reason);
     return { reply: s.fallback_message, handoff: true, isFallback: true, tokensIn: 0, tokensOut: 0, costUsd: 0 };
   };
-  if (!provider?.available()) return fallback("provedor sem chave de API");
+  // A IA da Cloudflare (cota gratuita) atende enquanto o provedor escolhido estiver sem chave ou falhar.
+  const reserva = s.provider !== "cloudflare" && PROVIDERS.cloudflare.available();
+  if (!provider?.available() && !reserva) return fallback("provedor sem chave de API");
 
-  const [{ data: kb }, { data: services }, { data: faqs }] = await Promise.all([
+  const [{ data: kb }, { data: services }, { data: faqs }, { data: plans }] = await Promise.all([
     admin.rpc("search_knowledge", { p_query: userMessage.slice(0, 300), p_limit: 6 }),
     admin.from("services").select("title, summary, slug").eq("status", "published").order("sort_order"),
     admin.from("faqs").select("question, answer").eq("status", "published").order("sort_order").limit(12),
+    admin.from("plans").select("name, price_cents, setup_cents, billing_period").eq("status", "published").order("sort_order"),
   ]);
   const siteContext = [
     "Serviços publicados no site:",
     ...(services ?? []).map((x) => `- ${x.title}: ${x.summary} (página /servicos/${x.slug})`),
+    "Preços publicados dos planos (página /planos). Só informe estes valores, exatamente como estão:",
+    ...planLines(plans ?? []),
     "Perguntas frequentes oficiais:",
     ...(faqs ?? []).map((f) => `- P: ${f.question} R: ${f.answer}`),
   ].join("\n");
@@ -86,14 +99,24 @@ export async function generateReply(admin: SupabaseClient, s: ChatSettings, hist
   const messages: ChatTurn[] = [...history.slice(-12), { role: "user", content: userMessage }];
 
   try {
-    const out = await provider.generate({ model: s.model, system, messages, maxOutputTokens: s.max_output_tokens });
-    const costUsd = estimateCostUsd(out.tokensIn, out.tokensOut, s.price_input_per_mtok, s.price_output_per_mtok);
+    let usado = { id: s.provider, model: s.model };
+    const naReserva = () => {
+      usado = { id: "cloudflare", model: MODEL_SUGGESTIONS.cloudflare[0].id };
+      return PROVIDERS.cloudflare.generate({ model: usado.model, system, messages, maxOutputTokens: s.max_output_tokens });
+    };
+    const out = !provider?.available() ? await naReserva()
+      : await provider.generate({ model: s.model, system, messages, maxOutputTokens: s.max_output_tokens }).catch((e: Error) => {
+        if (!reserva) throw e;
+        console.warn(`[chat] ${s.provider} falhou, usando a reserva:`, e.message);
+        return naReserva();
+      });
+    const costUsd = usado.id === "cloudflare" ? 0 : estimateCostUsd(out.tokensIn, out.tokensOut, s.price_input_per_mtok, s.price_output_per_mtok);
     if (out.refused || !out.text) {
-      return { ...fallback("resposta vazia/recusada"), tokensIn: out.tokensIn, tokensOut: out.tokensOut, costUsd, provider: s.provider, model: s.model };
+      return { ...fallback("resposta vazia/recusada"), tokensIn: out.tokensIn, tokensOut: out.tokensOut, costUsd, provider: usado.id, model: usado.model };
     }
     const handoff = out.text.includes(HANDOFF_MARKER) || HUMAN_REQUEST.test(userMessage);
     const reply = out.text.replaceAll(HANDOFF_MARKER, "").replaceAll("**", "").trim();
-    return { reply, handoff, isFallback: false, tokensIn: out.tokensIn, tokensOut: out.tokensOut, costUsd, provider: s.provider, model: s.model };
+    return { reply, handoff, isFallback: false, tokensIn: out.tokensIn, tokensOut: out.tokensOut, costUsd, provider: usado.id, model: usado.model };
   } catch (e) {
     return fallback(`erro do provedor: ${(e as Error).message}`);
   }

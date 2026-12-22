@@ -35,6 +35,7 @@ export async function saveChatSettings(_prev: ActionResult | null, fd: FormData)
   if (!(provider === "cloudflare" ? /^@cf\/[a-z0-9.\-]+\/[a-z0-9.\-]+$/i : /^[a-z0-9.\-]+$/i).test(row.model)) return { ok: false, error: "Modelo inválido." };
   // evita combinação que faria toda resposta falhar (ex.: provedor Anthropic com modelo GPT)
   if (provider === "anthropic" && !/^claude-/i.test(row.model)) return { ok: false, error: "Esse modelo não é da Anthropic. Para modelos GPT, escolha o provedor OpenAI." };
+  if (provider === "openai" && /^gpt-4o/i.test(row.model)) return { ok: false, error: "A OpenAI desliga o GPT-4o mini em 14/01/2027. Use gpt-6-luna." };
   if (provider === "openai" && /^claude-/i.test(row.model)) return { ok: false, error: "Modelos Claude exigem o provedor Anthropic." };
   if (Object.values(row).some((v) => typeof v === "number" && !Number.isFinite(v))) return { ok: false, error: "Verifique os campos numéricos." };
   const db = await createClient();
@@ -96,5 +97,5 @@ export async function testBot(history: { role: "user" | "assistant"; content: st
     { conversation_id: conv.id, role: "user", content: message.slice(0, 1500) },
     { conversation_id: conv.id, role: "assistant", content: r.reply, provider: r.provider ?? null, model: r.model ?? null, tokens_in: r.tokensIn, tokens_out: r.tokensOut, cost_usd: r.costUsd, is_fallback: r.isFallback },
   ]);
-  return { ok: !r.isFallback, reply: r.reply, handoff: r.handoff, tokensIn: r.tokensIn, tokensOut: r.tokensOut, costUsd: r.costUsd };
+  return { ok: !r.isFallback, reply: r.reply, handoff: r.handoff, model: r.model, tokensIn: r.tokensIn, tokensOut: r.tokensOut, costUsd: r.costUsd };
 }

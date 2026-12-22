@@ -82,6 +82,8 @@ const openaiProvider: ChatProvider = {
       {
         model,
         max_completion_tokens: maxOutputTokens + 1024,
+        // modelos com raciocínio: esforço baixo deixa a resposta rápida e barata
+        ...(/^gpt-[5-9]/.test(model) ? { reasoning_effort: "low" } : {}),
         messages: [{ role: "system", content: system }, ...messages],
       },
     )) as OpenAIResponse;
@@ -162,8 +164,7 @@ export const MODEL_SUGGESTIONS: Record<ProviderId, { id: string; label: string; 
     { id: "claude-sonnet-5-5", label: "Claude Sonnet 5.5 (mais capaz)", input: 2, output: 10 },
   ],
   openai: [
-    { id: "gpt-4o-mini", label: "GPT-4o mini", input: 0.15, output: 0.6 },
-    { id: "gpt-5-mini", label: "GPT-5 mini", input: 0.25, output: 2 },
+    { id: "gpt-6-luna", label: "GPT-6 Luna (recomendado: mais barato)", input: 0.1, output: 0.5 },
   ],
 };
 

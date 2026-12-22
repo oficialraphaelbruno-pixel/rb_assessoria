@@ -32,7 +32,7 @@ export default async function ChatbotPage() {
           <strong>Configuração pendente:</strong>{" "}
           {!keys.service && "o banco (DATA_API_URL / DATA_API_JWT_PRIVATE_KEY) não está configurado no servidor. "}
           {!keys[s?.provider as "anthropic" | "openai" | "cloudflare"] && (s?.provider === "cloudflare" ? "a IA da Cloudflare não está ligada neste servidor. " : `a chave de API do provedor “${s?.provider}” não está definida (${s?.provider === "openai" ? "OPENAI_API_KEY" : "ANTHROPIC_API_KEY"}). `)}
-          Enquanto isso, o site usa a resposta estática. Não use a assinatura ChatGPT Plus/Claude Pro: é preciso uma chave de API com faturamento próprio.
+          {keys.cloudflare && keys.service ? "Enquanto isso, a IA gratuita da Cloudflare responde no lugar. " : "Enquanto isso, o site usa a resposta estática. "}Não use a assinatura ChatGPT Plus/Claude Pro: é preciso uma chave de API com faturamento próprio.
         </div>
       )}
       <div className="mb-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">

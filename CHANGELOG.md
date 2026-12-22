@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.7.2 — 2026-12-22
+- Chatbot preparado para a **OpenAI** (GPT-6 Luna), com a IA gratuita da Cloudflare como reserva. GPT-4o mini saiu da lista: será desligado em 14/01/2027.
+- Preços dos planos publicados no site; o chatbot lê os mesmos valores.
+
 ## 0.7.1 — 2026-12-22
 - **Mensagens de abordagem consultivas**: primeiro entender o dia a dia, depois explicar por que site e painel importam para o segmento, e fechar com uma pergunta fácil. Unhas/cílios e estética ganharam texto próprio. O retorno muda conforme quantas mensagens já foram enviadas. O agente de captação segue o mesmo estilo.
 - **Modelos de site**: novo modelo Lash designer; as galerias dos 10 modelos ganharam 60 ilustrações próprias (SVG em `public/modelos/galeria/`), no lugar dos quadros vazios.

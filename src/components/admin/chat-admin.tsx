@@ -88,7 +88,7 @@ export function BotTester() {
     setInput("");
     start(async () => {
       const r = await testBot(history, text);
-      const meta = "tokensIn" in r ? `${r.tokensIn} tokens entrada · ${r.tokensOut} saída · US$ ${Number(r.costUsd).toFixed(5)}${r.handoff ? " · encaminharia para humano" : ""}${r.ok ? "" : " · resposta estática"}` : undefined;
+      const meta = "tokensIn" in r ? `${r.tokensIn} tokens entrada · ${r.tokensOut} saída · US$ ${Number(r.costUsd).toFixed(5)}${r.model ? ` · ${r.model}` : ""}${r.handoff ? " · encaminharia para humano" : ""}${r.ok ? "" : " · resposta estática"}` : undefined;
       setMsgs((m) => [...m, { role: "assistant", content: r.reply, meta }]);
     });
   };

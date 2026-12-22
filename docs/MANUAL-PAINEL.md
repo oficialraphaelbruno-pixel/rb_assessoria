@@ -115,6 +115,11 @@ Contratos, propostas e arquivos em área **privada**. O download gera link tempo
 - **Configurações e custos:** ativar/desativar, provedor e modelo, nome, boas-vindas, tom, regras, resposta estática, limites (mensagens por conversa, tamanho da resposta, **limite mensal em US$** e % de alerta) e preços por token para a estimativa.
 - **Base de conhecimento:** o que o bot sabe. Escreva itens objetivos (serviços, como funciona, políticas, preços quando quiser divulgar). Desative um item para o bot parar de usá-lo.
 - **Conversas:** histórico completo, custo por conversa e **fila humana** (casos que precisam de você). Em cada resposta: **Corrigir resposta** — a correção pode virar item oficial da base. **Marcar como atendido** tira da fila.
+- **Ligar a OpenAI:**
+  1. Em platform.openai.com, crie um projeto só para o site e compre créditos em *Billing* (mínimo US$ 5). Desligue a recarga automática. ChatGPT Plus não vale como crédito.
+  2. Em *API keys*, crie uma chave nesse projeto com limite mensal de US$ 5 e copie.
+  3. Na Cloudflare: *Workers & Pages → rb-assessoria → Settings → Variables and Secrets → Add*, tipo **Secret**, nome `OPENAI_API_KEY`, cole a chave e clique em *Deploy*.
+  4. Em *Testar o bot*, a linha abaixo da resposta deve mostrar `gpt-6-luna`. Se mostrar `@cf/...`, quem respondeu foi a reserva gratuita.
 - **Testar o bot:** converse como visitante antes de ativar.
 - Ao atingir o limite mensal, o bot passa a responder a mensagem estática (com botões de contato e WhatsApp) e você recebe notificação.
 

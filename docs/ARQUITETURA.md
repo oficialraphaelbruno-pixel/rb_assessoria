@@ -48,7 +48,7 @@ Storage: bucket `media` (público, só imagens, 8 MB, sem SVG) e `documents` (pr
 
 ## Chatbot
 
-- `lib/ai/providers.ts`: interface `ChatProvider` com implementações Anthropic (SDK oficial) e OpenAI. Trocar de provedor = mudar no painel.
+- `lib/ai/providers.ts`: interface `ChatProvider` com implementações OpenAI, Anthropic e Cloudflare. A Cloudflare serve de reserva se o provedor escolhido estiver sem chave ou falhar. Trocar de provedor = mudar no painel.
 - Recuperação de informação: a cada pergunta, `search_knowledge` (Postgres full-text, sem custo extra) traz os itens mais relevantes da base; serviços e FAQ publicados entram como contexto. Evolução possível: embeddings (pgvector) quando a base crescer.
 - Proteções: instruções fixas contra prompt injection; visitante nunca altera o prompt de sistema; sem acesso a dados financeiros/CRM (o bot só consulta base de conhecimento, serviços e FAQ); limite de mensagens por conversa; rate limit por IP e por visitante; orçamento mensal com alerta e corte automático para resposta estática; marcador de encaminhamento humano → fila em `/admin/chatbot/conversas?fila=1` + notificação.
 
