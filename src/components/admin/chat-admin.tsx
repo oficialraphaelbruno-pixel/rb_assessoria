@@ -27,6 +27,7 @@ export function ChatSettingsForm({ s, models, keys }: { s: Settings; models: Rec
         <div>
           <label className="label" htmlFor="c-provider">Provedor de IA</label>
           <select id="c-provider" name="provider" value={provider} onChange={(e) => { setProvider(e.target.value); const first = models[e.target.value]?.[0]; if (first) pick(first.id); }} className="input">
+            <option value="cloudflare">Cloudflare (cota gratuita, sem chave){keys.cloudflare ? "" : " — indisponível aqui"}</option>
             <option value="anthropic">Anthropic (Claude){keys.anthropic ? "" : " — sem chave configurada"}</option>
             <option value="openai">OpenAI{keys.openai ? "" : " — sem chave configurada"}</option>
           </select>
@@ -54,7 +55,7 @@ export function ChatSettingsForm({ s, models, keys }: { s: Settings; models: Rec
           <div><label className="label" htmlFor="c-pin">Preço entrada (US$/1M tokens)</label><input id="c-pin" name="price_input_per_mtok" type="number" step="0.0001" min={0} value={prices.i} onChange={(e) => setPrices({ ...prices, i: Number(e.target.value) })} className="input" /></div>
           <div><label className="label" htmlFor="c-pout">Preço saída (US$/1M tokens)</label><input id="c-pout" name="price_output_per_mtok" type="number" step="0.0001" min={0} value={prices.o} onChange={(e) => setPrices({ ...prices, o: Number(e.target.value) })} className="input" /></div>
         </div>
-        <p className="mt-3 text-xs text-mist-600">Os preços servem para a estimativa de custo. Confira os valores atuais no site do provedor. Limites de requisições por visitante/IP são aplicados automaticamente.</p>
+        <p className="mt-3 text-xs text-mist-600">Na Cloudflare o uso fica dentro da cota diária gratuita: quando ela acaba, o site mostra a resposta estática até o dia seguinte e nada é cobrado. Nos outros provedores, os preços servem para a estimativa de custo. Confira os valores atuais no site do provedor. Limites de requisições por visitante/IP são aplicados automaticamente.</p>
       </fieldset>
       <div className="flex items-center gap-3"><button disabled={pending} className="btn-dark">{pending && <Loader2 className="h-4 w-4 animate-spin" />}Salvar configurações</button><Feedback state={state} /></div>
     </form>

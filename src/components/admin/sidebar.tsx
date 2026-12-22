@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import {
   Bell, Bot, BookOpen, Briefcase, ExternalLink, FileText, FolderKanban, Gauge, HelpCircle, Image as ImageIcon, LayoutTemplate,
-  ListChecks, LogOut, Menu, MessagesSquare, PlugZap, ScrollText, Settings2, Tags, Upload, Users, Wallet, X, Layers, BadgeDollarSign, FlaskConical, Contact, Mail, TrendingUp, Quote, MonitorSmartphone,
+  ListChecks, LogOut, Menu, MessagesSquare, PlugZap, ScrollText, Settings2, Tags, Upload, Users, Wallet, X, Layers, BadgeDollarSign, FlaskConical, Contact, Mail, TrendingUp, Quote, MonitorSmartphone, Send, Sparkles, FileSignature, Calculator,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { ThemeToggle } from "./theme-toggle";
@@ -25,7 +25,11 @@ const NAV = [
     { href: "/admin/midia", label: "Biblioteca de mídia", icon: ImageIcon },
   ]},
   { group: "Comercial", admin: true, items: [
+    { href: "/admin/abordar", label: "Abordar hoje", icon: Send },
+    { href: "/admin/captacao", label: "Agente de captação", icon: Sparkles },
     { href: "/admin/leads", label: "Leads (funil)", icon: ListChecks },
+    { href: "/admin/propostas", label: "Propostas", icon: FileSignature },
+    { href: "/admin/precos", label: "Tabela de preços", icon: Calculator },
     { href: "/admin/modelos", label: "Modelos de site", icon: MonitorSmartphone },
     { href: "/admin/clientes", label: "Clientes (CRM)", icon: Contact },
     { href: "/admin/email-marketing", label: "E-mail marketing", icon: Mail },

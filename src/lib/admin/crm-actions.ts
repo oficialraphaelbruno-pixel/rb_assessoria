@@ -102,16 +102,18 @@ export async function convertLeadToClient(id: string): Promise<ActionResult> {
   const { data: lead } = await db.from("leads").select("*").eq("id", id).single();
   if (!lead) return { ok: false, error: "Lead não encontrado." };
   if (lead.crm_client_id) return { ok: true, id: lead.crm_client_id, message: "Já convertido." };
+  // o valor estimado do lead é o total do contrato; a mensalidade vem da proposta aceita
+  const { data: aceita } = await db.from("proposals").select("month_cents").eq("lead_id", id).eq("status", "aceita").order("accepted_at", { ascending: false }).limit(1).maybeSingle();
   const { data: client, error } = await db.from("crm_clients").insert({
     name: lead.name, company: lead.company, phone: lead.phone, email: lead.email, service: lead.service,
-    monthly_value_cents: lead.estimated_value_cents ?? 0, start_date: new Date().toISOString().slice(0, 10), status: "ativo", lead_id: id,
+    monthly_value_cents: aceita?.month_cents ?? 0, start_date: new Date().toISOString().slice(0, 10), status: "ativo", lead_id: id,
     notes: lead.notes,
   }).select("id").single();
   if (error) return { ok: false, error: "Não foi possível criar o cliente." };
   await db.from("leads").update({ stage: "fechado", crm_client_id: client.id }).eq("id", id);
   await db.from("client_history").insert({ client_id: client.id, content: "Cliente criado a partir de lead do funil.", created_by: staff.id });
   revalidatePath("/admin/leads");
-  return { ok: true, id: client.id, message: "Cliente criado no CRM." };
+  return { ok: true, id: client.id, message: aceita ? "Cliente criado no CRM com a mensalidade da proposta." : "Cliente criado no CRM. Preencha a mensalidade na ficha." };
 }
 
 /** Exclusão definitiva (atende pedidos de eliminação de dados — LGPD). */
@@ -149,7 +151,7 @@ export async function registerOutreach(id: string, message: string): Promise<Act
   const { data: lead } = await db.from("leads").select("stage").eq("id", id).single();
   await db.from("leads").update({ ...(lead?.stage === "novo" ? { stage: "contato" } : {}), next_followup_at: follow }).eq("id", id);
   await db.from("lead_activities").insert({ lead_id: id, kind: "whatsapp", content: `Abordagem enviada pelo WhatsApp:\n${message.slice(0, 1500)}`, created_by: staff.id });
-  revalidatePath("/admin"); revalidatePath("/admin/leads"); revalidatePath(`/admin/leads/${id}`);
+  revalidatePath("/admin"); revalidatePath("/admin/abordar"); revalidatePath("/admin/leads"); revalidatePath(`/admin/leads/${id}`);
   return { ok: true, message: "Contato registrado. Retorno agendado em 3 dias." };
 }
 
@@ -168,4 +170,25 @@ export async function saveTeraOffer(id: string, escolhida: string, tabela: Tabel
   const { error: e2 } = await db.from("leads").update({ estimated_value_cents: v.setup + 12 * v.mensal }).eq("id", id);
   revalidatePath(`/admin/leads/${id}`); revalidatePath("/admin/leads"); revalidatePath("/admin/modelos/tera-sushi");
   return e2 ? { ok: false, error: "Valores salvos, mas o valor estimado do lead não foi atualizado." } : { ok: true, message: "Salvo na ficha do lead. O valor estimado usa 12 meses." };
+}
+
+/** Resultado rápido na fila “Abordar hoje”. */
+export async function queueOutcome(id: string, what: "respondeu" | "sem_interesse" | "sem_whatsapp" | "pular"): Promise<ActionResult> {
+  if (!UUID.test(id)) return { ok: false, error: "Lead inválido." };
+  const dia = (n: number) => new Date(Date.now() + n * 864e5).toLocaleDateString("sv-SE", { timeZone: "America/Sao_Paulo" });
+  const { staff, db } = await log("queue", "leads", id, { what });
+  const { data: lead } = await db.from("leads").select("stage").eq("id", id).maybeSingle();
+  if (!lead) return { ok: false, error: "Lead não encontrado." };
+  const plano = {
+    respondeu: { row: { ...(["novo", "contato"].includes(lead.stage) ? { stage: "qualificado" } : {}), next_followup_at: dia(1) }, nota: "Respondeu. Continuar a conversa amanhã.", msg: "Marcado como qualificado. Volta amanhã na fila." },
+    sem_interesse: { row: { stage: "perdido", lost_reason: "Sem interesse na abordagem", next_followup_at: null }, nota: "Sem interesse.", msg: "Lead encerrado." },
+    sem_whatsapp: { row: { no_whatsapp: true, next_followup_at: null }, nota: "Número sem WhatsApp.", msg: "Não aparece mais na fila." },
+    pular: { row: { next_followup_at: dia(7) }, nota: "Adiado na fila por 7 dias.", msg: "Volta em 7 dias." },
+  }[what];
+  if (!plano) return { ok: false, error: "Ação inválida." };
+  const { error } = await db.from("leads").update(plano.row).eq("id", id);
+  if (error) return { ok: false, error: "Não foi possível salvar." };
+  await db.from("lead_activities").insert({ lead_id: id, kind: "status", content: plano.nota, created_by: staff.id });
+  revalidatePath("/admin/abordar"); revalidatePath("/admin/leads"); revalidatePath(`/admin/leads/${id}`); revalidatePath("/admin");
+  return { ok: true, message: plano.msg };
 }

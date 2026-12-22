@@ -4,7 +4,7 @@ import { createClient } from "@/lib/db/server";
 import { PageHeader, Panel } from "@/components/admin/page-header";
 import { Stat } from "@/components/admin/stat";
 import { ChatSettingsForm } from "@/components/admin/chat-admin";
-import { MODEL_SUGGESTIONS } from "@/lib/ai/providers";
+import { MODEL_SUGGESTIONS, PROVIDERS } from "@/lib/ai/providers";
 import { env } from "@/lib/env";
 
 export default async function ChatbotPage() {
@@ -21,17 +21,17 @@ export default async function ChatbotPage() {
   const spent = Number(cur?.cost_usd ?? 0);
   const budget = Number(s?.monthly_budget_usd ?? 0);
   const perConv = convs ? spent / convs : 0;
-  const keys = { anthropic: !!env.anthropicKey, openai: !!env.openaiKey, service: env.dbConfigured };
+  const keys = { anthropic: !!env.anthropicKey, openai: !!env.openaiKey, cloudflare: PROVIDERS.cloudflare.available(), service: env.dbConfigured };
 
   return (
     <>
       <PageHeader title="Chatbot com IA" description="Atendimento automático do site com base de conhecimento, limites de custo e fila de atendimento humano."
         actions={<><Link href="/admin/chatbot/testar" className="btn-ghost px-4 py-2 text-xs">Testar o bot</Link><Link href="/admin/chatbot/conhecimento" className="btn-dark px-4 py-2 text-xs">Base de conhecimento</Link></>} />
-      {(!keys.service || !keys[s?.provider as "anthropic" | "openai"]) && (
+      {(!keys.service || !keys[s?.provider as "anthropic" | "openai" | "cloudflare"]) && (
         <div role="alert" className="mb-6 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800">
           <strong>Configuração pendente:</strong>{" "}
           {!keys.service && "o banco (DATA_API_URL / DATA_API_JWT_PRIVATE_KEY) não está configurado no servidor. "}
-          {!keys[s?.provider as "anthropic" | "openai"] && `a chave de API do provedor “${s?.provider}” não está definida (${s?.provider === "openai" ? "OPENAI_API_KEY" : "ANTHROPIC_API_KEY"}). `}
+          {!keys[s?.provider as "anthropic" | "openai" | "cloudflare"] && (s?.provider === "cloudflare" ? "a IA da Cloudflare não está ligada neste servidor. " : `a chave de API do provedor “${s?.provider}” não está definida (${s?.provider === "openai" ? "OPENAI_API_KEY" : "ANTHROPIC_API_KEY"}). `)}
           Enquanto isso, o site usa a resposta estática. Não use a assinatura ChatGPT Plus/Claude Pro: é preciso uma chave de API com faturamento próprio.
         </div>
       )}

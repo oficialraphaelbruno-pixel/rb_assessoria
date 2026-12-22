@@ -41,11 +41,11 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
 
   const today = new Date().toLocaleDateString("sv-SE", { timeZone: "America/Sao_Paulo" });
   const [{ data: queueRaw }, siteSettings] = await Promise.all([
-    db.from("leads").select("id, name, company, city, segment, audience, phone, priority").eq("stage", "novo").not("phone", "is", null).limit(600),
+    db.from("leads").select("id, name, company, city, segment, audience, phone, priority").eq("stage", "novo").eq("no_whatsapp", false).is("next_followup_at", null).not("phone", "is", null).limit(600),
     getSettings(),
   ]);
   const prioRank = (p: string | null) => (p === "alta" ? 0 : p === "media" ? 1 : 2);
-  const queue = (queueRaw ?? []).sort((a, b) => prioRank(a.priority) - prioRank(b.priority) || Number(isLikelyMobile(b.phone)) - Number(isLikelyMobile(a.phone))).slice(0, 15);
+  const queue = (queueRaw ?? []).sort((a, b) => prioRank(a.priority) - prioRank(b.priority) || Number(isLikelyMobile(b.phone)) - Number(isLikelyMobile(a.phone))).slice(0, 5);
   const sender = (siteSettings.founder.name || "Raphael").split(" ")[0];
   const { data: followups } = await db.from("leads").select("id, name, company, phone, next_followup_at, stage, city, segment, audience").lte("next_followup_at", today)
     .not("stage", "in", "(fechado,perdido)").order("next_followup_at").limit(15);
@@ -97,7 +97,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
         </Panel>
       )}
       {queue.length > 0 && (
-        <Panel title="Prospecção de hoje" className="mb-6" actions={<Link href="/admin/leads?prioridade=alta" className="text-xs font-semibold text-teal-600 hover:underline">Ver todos</Link>}>
+        <Panel title="Prospecção de hoje" className="mb-6" actions={<Link href="/admin/abordar" className="btn-primary px-3 py-1.5 text-xs">Abrir a fila de hoje</Link>}>
           <p className="-mt-2 mb-3 text-xs text-mist-600">Leads novos, prioridade alta e celulares primeiro. “Abordar” abre o WhatsApp com a mensagem do segmento e registra o contato.</p>
           <ul className="divide-y divide-mist-100 text-sm">
             {queue.map((l) => {

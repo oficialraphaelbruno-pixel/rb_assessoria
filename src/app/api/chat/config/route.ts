@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/db/admin";
 import { loadChatSettings } from "@/lib/ai/engine";
 
-export const revalidate = 60;
+export const dynamic = "force-dynamic"; // ligar/desligar no painel vale na hora
 
 /** Dados públicos do widget (nunca expõe regras, tom ou configuração interna). */
 export async function GET() {

@@ -39,6 +39,24 @@ Em qualquer campo de imagem dos formulários, use **Escolher / enviar imagem**.
 
 ## Comercial
 
+### Abordar hoje
+Lista do dia: primeiro os retornos vencidos, depois contatos novos com celular até completar 10. Abra o contato, ajuste a mensagem e clique em **Abrir WhatsApp com a mensagem**: o envio fica no histórico e o retorno é marcado para 3 dias. Depois marque **Respondeu**, **Sem interesse**, **Número sem WhatsApp** ou **Pular por 7 dias**.
+
+### Agente de captação
+1. Pesquise no Google Maps, por exemplo “escolinha de futebol em Contagem”.
+2. Selecione e copie os resultados, ou copie o link de uma empresa, e cole no agente.
+3. Confira os contatos, corrija o que precisar e salve no CRM.
+4. Clique em **Sugerir abordagem**. O agente indica o serviço, a mensagem, a condição de desconto e a resposta para a objeção mais provável.
+5. **Criar proposta** já leva os valores. **Prompt para o Claude criar o PDF** gera o texto para colar em uma conversa nova.
+
+O link de uma **busca** não traz os telefones, porque o Google bloqueia a leitura automática: copie o texto da página. O link de uma empresa traz só o nome.
+
+### Propostas
+Monte pelos itens da tabela, salve, confira a prévia e clique em **Liberar link**. O cliente abre sem login, aceita com o nome, recusa ou salva em PDF. Você recebe aviso na primeira abertura e na resposta. O aceite registra a decisão e **não cobra nada**. Depois de aceita, a proposta não muda mais.
+
+### Tabela de preços
+Só administradores veem. O mínimo é o seu limite: o agente não sugere desconto abaixo dele e a proposta avisa. **Mostrar no site** publica o preço do plano; **Tirar do site** volta para “Sob consulta”.
+
 ### Leads (funil)
 Novo lead → Contato iniciado → Qualificado → Proposta enviada → Negociação → Cliente fechado / Perdido.
 - **Funil:** arraste os cards entre colunas (ou use o seletor no card). **Lista:** visão em tabela. Filtros por origem e busca.

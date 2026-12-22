@@ -1,12 +1,13 @@
 import "server-only";
+import { getCloudflareContext } from "@opennextjs/cloudflare";
 import { env } from "@/lib/env";
 
 export interface ChatTurn { role: "user" | "assistant"; content: string }
-export interface GenerateInput { model: string; system: string; messages: ChatTurn[]; maxOutputTokens: number }
+export interface GenerateInput { model: string; system: string; messages: ChatTurn[]; maxOutputTokens: number; timeoutMs?: number }
 export interface GenerateOutput { text: string; tokensIn: number; tokensOut: number; refused?: boolean }
 
 export interface ChatProvider {
-  id: "anthropic" | "openai";
+  id: "anthropic" | "openai" | "cloudflare";
   available(): boolean;
   generate(input: GenerateInput): Promise<GenerateOutput>;
 }
@@ -94,10 +95,68 @@ const openaiProvider: ChatProvider = {
   },
 };
 
-export const PROVIDERS = { anthropic: anthropicProvider, openai: openaiProvider } as const;
+interface WorkersAI { run(model: string, input: unknown): Promise<unknown> }
+interface WorkersAIResponse extends OpenAIResponse { response?: string | null }
+
+/** Binding "AI" do Worker (wrangler.jsonc). Fora da Cloudflare não existe e o provedor fica indisponível. */
+function workersAI(): WorkersAI | null {
+  try {
+    return (getCloudflareContext().env as unknown as { AI?: WorkersAI }).AI ?? null;
+  } catch {
+    return null;
+  }
+}
+
+/** Usado se o modelo escolhido falhar ou devolver resposta vazia. */
+const CF_RESERVA = "@cf/meta/llama-3.3-70b-instruct-fp8-fast";
+
+/**
+ * Workers AI: roda na própria conta Cloudflare, sem chave. No plano Free há uma cota diária
+ * (10.000 neurons); acima dela a Cloudflare recusa a chamada, sem cobrar, e o site usa a resposta fixa.
+ */
+const cloudflareProvider: ChatProvider = {
+  id: "cloudflare",
+  available: () => !!workersAI(),
+  async generate({ model, system, messages, maxOutputTokens, timeoutMs = 20_000 }) {
+    const ai = workersAI();
+    if (!ai) throw new Error("Workers AI indisponível");
+    let erro = "resposta vazia";
+    let tokensIn = 0, tokensOut = 0;
+    for (const m of [...new Set([model, CF_RESERVA])]) {
+      let timer: ReturnType<typeof setTimeout> | undefined;
+      try {
+        const res = (await Promise.race([
+          ai.run(m, {
+            messages: [{ role: "system", content: system }, ...messages],
+            max_tokens: maxOutputTokens + (m.includes("gpt-oss") ? 1024 : 0),
+            ...(m.includes("gpt-oss") ? { reasoning_effort: "low" } : {}),
+          }),
+          new Promise((_, no) => { timer = setTimeout(() => no(new Error("tempo esgotado")), timeoutMs); }),
+        ])) as WorkersAIResponse;
+        tokensIn += res.usage?.prompt_tokens ?? 0;
+        tokensOut += res.usage?.completion_tokens ?? 0;
+        const raw = res.choices?.[0]?.message?.content ?? res.response;
+        const text = (typeof raw === "string" ? raw : raw ? JSON.stringify(raw) : "").trim();
+        if (text) return { text, tokensIn, tokensOut };
+      } catch (e) {
+        erro = (e as Error).message;
+        if (/3036|daily free allocation/i.test(erro)) break; // cota do dia acabou: o reserva também falharia
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+    throw new Error(`Workers AI: ${erro.slice(0, 200)}`);
+  },
+};
+
+export const PROVIDERS = { anthropic: anthropicProvider, openai: openaiProvider, cloudflare: cloudflareProvider } as const;
 export type ProviderId = keyof typeof PROVIDERS;
 
 export const MODEL_SUGGESTIONS: Record<ProviderId, { id: string; label: string; input: number; output: number }[]> = {
+  cloudflare: [
+    { id: "@cf/openai/gpt-oss-120b", label: "GPT-OSS 120B (recomendado, cota gratuita)", input: 0, output: 0 },
+    { id: "@cf/meta/llama-3.3-70b-instruct-fp8-fast", label: "Llama 3.3 70B (cota gratuita)", input: 0, output: 0 },
+  ],
   anthropic: [
     { id: "claude-haiku-5-5", label: "Claude Haiku 5.5 (recomendado: mais barato)", input: 0.1, output: 0.5 },
     { id: "claude-sonnet-5-5", label: "Claude Sonnet 5.5 (mais capaz)", input: 2, output: 10 },

@@ -11,7 +11,13 @@ Valores de referência de novembro/2026 — confirme sempre na página oficial a
 | Resend (e-mail) | Opcional | US$ 0 até 3.000 e-mails/mês (100/dia) | Exige domínio verificado | Só se o volume crescer |
 | IA do chatbot | Opcional | por uso (abaixo) | — | Ao ativar o chatbot |
 
-## IA: OpenAI x Anthropic
+## IA em uso: Cloudflare Workers AI (US$ 0)
+
+O chatbot e o agente de captação usam a [cota gratuita da Cloudflare](https://developers.cloudflare.com/workers-ai/platform/pricing/): 10.000 neurons por dia, renovados às 21h de Brasília. No plano Free, acima da cota a chamada é recusada e **nada é cobrado**.
+- Estimativa: cerca de 80 respostas do chatbot por dia, ou perto de 250 leituras e sugestões do agente. A cota é a mesma para os dois.
+- Sem cota, o chatbot mostra a resposta estática com WhatsApp e formulário, e o agente usa os modelos por segmento.
+
+## Alternativas pagas: OpenAI x Anthropic
 
 | Modelo | Entrada (US$/1M tokens) | Saída (US$/1M tokens) | Custo estimado por conversa* |
 |---|---|---|---|

@@ -3,13 +3,13 @@
 A lista importada tem **505 leads**, sendo **280 de prioridade alta**. O painel já organiza a fila e escreve as mensagens.
 
 ## Todo dia
-1. Abra o **Dashboard**.
-2. **Retornos para hoje**: clique em **Abordar** em cada um. O WhatsApp abre com a *mensagem de retorno*. Envie.
-3. **Prospecção de hoje** (15 leads, prioridade alta e celulares primeiro): clique em **Abordar**, confira a mensagem no WhatsApp e envie.
-   - O lead vai sozinho para **Contato iniciado**, a mensagem fica no histórico e o retorno é marcado para daqui a 3 dias.
-4. Quem responder: abra a ficha, registre a conversa no **Histórico comercial** e mova a etapa (Qualificado → Proposta enviada → Negociação).
+1. Abra **Comercial → Abordar hoje**.
+2. Mande primeiro os **retornos**, depois os **contatos novos** até completar 10.
+3. Marque o resultado de cada um. Quem respondeu volta no dia seguinte.
+4. Faltou contato bom? Use o **Agente de captação** com uma busca do Google Maps.
+5. Conversa quente: **Criar proposta** e enviar o link no mesmo dia.
 
-Ritmo sugerido: 15 novos por dia + retornos = cerca de 300 abordagens por mês, sem virar spam.
+São cerca de 200 abordagens novas por mês em dias úteis. Não aumente muito o ritmo: mensagens iguais em volume podem bloquear o WhatsApp.
 
 ## Mensagens por segmento (geradas automaticamente)
 | Segmento | Gancho da mensagem |

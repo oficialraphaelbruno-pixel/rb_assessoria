@@ -12,6 +12,7 @@ import { grantMarketingConsent, revokeMarketingConsent, syncLead } from "@/lib/a
 import { AUDIENCE_LABEL } from "@/lib/resend";
 import { OutreachButton } from "@/components/admin/outreach-button";
 import { followupMessage, OUTREACH_LABEL, outreachKind, outreachMessage, outreachWhatsappLink } from "@/lib/outreach";
+import { PROPOSAL_STATUS, resumoValores, type ProposalStatus } from "@/lib/proposals";
 import { TERA } from "@/lib/tera/data";
 import { getSettings } from "@/lib/content";
 import { formatDate, whatsappLink } from "@/lib/utils";
@@ -21,10 +22,11 @@ export default async function LeadPage({ params }: { params: Promise<{ id: strin
   const { id } = await params;
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
   const db = await createClient();
-  const [{ data: lead }, { data: acts }, { data: conv }] = await Promise.all([
+  const [{ data: lead }, { data: acts }, { data: conv }, { data: props }] = await Promise.all([
     db.from("leads").select("*").eq("id", id).maybeSingle(),
     db.from("lead_activities").select("*").eq("lead_id", id).order("created_at", { ascending: false }),
     db.from("chat_conversations").select("id").eq("lead_id", id).maybeSingle(),
+    db.from("proposals").select("id, number, title, status, setup_cents, month_cents").eq("lead_id", id).order("created_at", { ascending: false }),
   ]);
   if (!lead) notFound();
   const settings = await getSettings();
@@ -40,6 +42,8 @@ export default async function LeadPage({ params }: { params: Promise<{ id: strin
         description={`${lead.segment ? lead.segment + " · " : ""}${lead.priority ? "Prioridade " + ({ alta: "alta", media: "média", baixa: "baixa" } as Record<string, string>)[lead.priority] + " · " : ""}Recebido em ${formatDate(lead.created_at, { dateStyle: "long" } as Intl.DateTimeFormatOptions)} · Origem: ${SOURCE_LABEL[lead.source] ?? lead.source}`}
         actions={<>
           {lead.company === TERA.nome && <Link href="/admin/modelos/tera-sushi" className="btn-primary px-4 py-2 text-xs">Proposta, mensagens e valores</Link>}
+          <Link href={`/admin/captacao?lead=${id}`} className="btn-ghost px-4 py-2 text-xs">Sugestão do agente</Link>
+          <Link href={`/admin/propostas/nova?lead=${id}`} className="btn-ghost px-4 py-2 text-xs">Criar proposta</Link>
           {wa && <a href={wa} target="_blank" rel="noopener noreferrer" className="btn-ghost px-4 py-2 text-xs">Abrir WhatsApp</a>}
           {lead.email && <a href={`mailto:${lead.email}`} className="btn-ghost px-4 py-2 text-xs">Enviar e-mail</a>}
           {lead.instagram_url ? <a href={lead.instagram_url} target="_blank" rel="noopener noreferrer" className="btn-ghost px-4 py-2 text-xs">Abrir Instagram</a>
@@ -58,6 +62,11 @@ export default async function LeadPage({ params }: { params: Promise<{ id: strin
             </Panel>
           )}
           {lead.message && <Panel title="Mensagem recebida"><p className="whitespace-pre-wrap text-sm text-mist-600">{lead.message}</p></Panel>}
+          {!!props?.length && (
+            <Panel title="Propostas"><ul className="divide-y divide-mist-100 text-sm">{props.map((p) => (
+              <li key={p.id} className="flex flex-wrap items-center justify-between gap-2 py-2"><Link href={`/admin/propostas/${p.id}`} className="font-medium hover:text-teal-600">Nº {p.number}: {p.title}</Link><span className="text-mist-600">{resumoValores(p.setup_cents, p.month_cents)}, {PROPOSAL_STATUS[p.status as ProposalStatus].label.toLowerCase()}</span></li>
+            ))}</ul></Panel>
+          )}
           <Panel title="Dados do lead"><LeadEditForm lead={lead as LeadRow} /></Panel>
         </div>
         <div className="space-y-6">

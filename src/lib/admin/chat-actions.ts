@@ -32,7 +32,7 @@ export async function saveChatSettings(_prev: ActionResult | null, fd: FormData)
     price_output_per_mtok: num(fd, "price_output_per_mtok"),
     updated_at: new Date().toISOString(),
   };
-  if (!/^[a-z0-9.\-]+$/i.test(row.model)) return { ok: false, error: "Modelo inválido." };
+  if (!(provider === "cloudflare" ? /^@cf\/[a-z0-9.\-]+\/[a-z0-9.\-]+$/i : /^[a-z0-9.\-]+$/i).test(row.model)) return { ok: false, error: "Modelo inválido." };
   // evita combinação que faria toda resposta falhar (ex.: provedor Anthropic com modelo GPT)
   if (provider === "anthropic" && !/^claude-/i.test(row.model)) return { ok: false, error: "Esse modelo não é da Anthropic. Para modelos GPT, escolha o provedor OpenAI." };
   if (provider === "openai" && /^claude-/i.test(row.model)) return { ok: false, error: "Modelos Claude exigem o provedor Anthropic." };

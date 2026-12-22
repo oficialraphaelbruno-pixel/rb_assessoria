@@ -3,6 +3,7 @@ import { createClient } from "@/lib/db/server";
 import { PageHeader, Panel } from "@/components/admin/page-header";
 import { ActionButton } from "@/components/admin/action-button";
 import { toggleIntegration } from "@/lib/admin/system-actions";
+import { PROVIDERS } from "@/lib/ai/providers";
 import { env } from "@/lib/env";
 
 export default async function IntegrationsPage() {
@@ -11,7 +12,7 @@ export default async function IntegrationsPage() {
   const { data } = await db.from("integrations").select("*").order("name");
   const checks = [
     ["Banco Neon (Data API)", env.dbConfigured], ["Login (Neon Auth)", !!env.neonAuthUrl && env.sessionSecretOk],
-    ["IA — Anthropic", !!env.anthropicKey], ["IA — OpenAI", !!env.openaiKey],
+    ["IA — Cloudflare (gratuita)", PROVIDERS.cloudflare.available()], ["IA — Anthropic", !!env.anthropicKey], ["IA — OpenAI", !!env.openaiKey],
     ["E-mail marketing — Resend", !!env.resendKey && !!env.resendSegmentId],
     ["Notificação por e-mail", !!env.resendKey && !!env.notifyTo && !!env.notifyFrom],
     ["Meta Ads (leitura de campanhas)", !!env.metaToken && !!env.metaAdAccountId], ["Webhook de leads", !!env.leadsWebhookToken], ["Tarefas agendadas (cron)", !!env.cronSecret],
@@ -22,7 +23,7 @@ export default async function IntegrationsPage() {
       <div className="grid gap-6 lg:grid-cols-3">
         <Panel title="Variáveis de ambiente" className="lg:col-span-1">
           <ul className="space-y-2 text-sm">{checks.map(([l, ok]) => <li key={l} className="flex justify-between"><span>{l}</span><span className={ok ? "text-emerald-700" : "text-mist-400"}>{ok ? "configurado" : "não configurado"}</span></li>)}</ul>
-          <p className="mt-4 text-xs text-mist-600">Segredos ficam só nas variáveis de ambiente da Vercel — nunca no banco ou no código.</p>
+          <p className="mt-4 text-xs text-mist-600">Segredos ficam só nas variáveis de ambiente do servidor (Cloudflare) — nunca no banco ou no código.</p>
         </Panel>
         <Panel title="Canais" className="lg:col-span-2">
           <ul className="divide-y divide-mist-100">

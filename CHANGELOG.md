@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.7.0 — 2026-12-22
+- **Agente de captação** (Painel → Comercial): lê o link de uma empresa ou o texto copiado do Google, separa os contatos, avisa quem já está no CRM, sugere serviço, mensagem, resposta à objeção e desconto (nunca abaixo do mínimo) e gera o prompt do PDF para colar no Claude.
+- **Abordar hoje**: retornos vencidos e contatos novos até 10 por dia, com resultado em um clique.
+- **Propostas**: montagem a partir da tabela de preços, link para o cliente ver, aceitar, recusar ou salvar em PDF, com aviso no painel.
+- **Tabela de preços** interna com mínimos, referência de mercado e botão para mostrar o preço de um plano no site. Os valores ficam só no banco.
+- **Chatbot** com a IA da Cloudflare, dentro da cota diária gratuita e sem chave. Ligar ou desligar no painel vale na hora.
+- Converter lead em cliente usa a mensalidade da proposta aceita; antes usava o valor estimado do contrato.
+
 ## 0.6.1 — 2026-12-22
 - Tera Sushi: três opções de proposta com valores editáveis, mensagem de oferta que acompanha a opção e botão para salvar na ficha do lead. Valores e dicas de negociação ficam só no banco (histórico do lead, administradores), nunca no repositório.
 - Ficha do lead do Tera ganhou o atalho “Proposta, mensagens e valores”. Instagram da Manu Aguilar cadastrado.
