@@ -85,3 +85,15 @@ jobs:
           echo "imagens do banco na home: $n"
           echo "admin sem login → $(curl -s -o /dev/null -w '%{http_code} %{redirect_url}' "$U/admin")"
           echo "JWKS do Worker: $(curl -s "$U/.well-known/jwks.json" | head -c 120)"
+      - name: Abrir o site num navegador real
+        if: env.SKIP != '1' && (github.event_name == 'push' || inputs.target == 'production')
+        run: |
+          # Status 200 não garante que a página funcione: aqui o Chrome executa o JavaScript.
+          falhou=0
+          for p in / /planos /clientes-e-projetos /contato /admin/login; do
+            html=$(google-chrome --headless=new --no-sandbox --virtual-time-budget=8000 --dump-dom "$NEXT_PUBLIC_SITE_URL$p" 2>/dev/null)
+            if echo "$html" | grep -q "Application error"; then echo "::error::$p quebra no navegador"; falhou=1
+            elif [ "${#html}" -lt 3000 ]; then echo "::error::$p veio vazia (${#html} caracteres)"; falhou=1
+            else echo "navegador $p: ok (${#html} caracteres)"; fi
+          done
+          exit $falhou
